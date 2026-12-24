@@ -1,0 +1,52 @@
+.hello-card {
+  width: min(100%, 620px);
+  padding: clamp(36px, 8vw, 72px);
+  border: 1px solid #e8eaf1;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(34 48 80 / 9%);
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #635bff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+h1 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(3rem, 10vw, 5rem);
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+h1 span {
+  color: #635bff;
+}
+
+p {
+  margin: 22px 0 28px;
+  color: #667085;
+  font-size: 1.05rem;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.stack span {
+  padding: 8px 13px;
+  border: 1px solid #e8eaf1;
+  border-radius: 999px;
+  color: #475467;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
