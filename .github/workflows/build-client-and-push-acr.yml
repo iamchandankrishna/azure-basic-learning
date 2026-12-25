@@ -1,13 +1,12 @@
 name: Build and push client image to Azure Container Registry
 
 on:
-  push:
+  pull_request:
     branches:
-      - main
+      - production
     paths:
       - "client/**"
       - ".github/workflows/build-client-and-push-acr.yml"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,15 +14,15 @@ permissions:
 
 jobs:
   build-and-push:
-    name: Build and push client image
+    name: Build client image
     runs-on: ubuntu-latest
-    environment: production
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Sign in to Azure with OIDC
+        if: github.event_name != 'pull_request'
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -31,6 +30,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Sign in to Azure Container Registry
+        if: github.event_name != 'pull_request'
         run: az acr login --name "${{ vars.ACR_NAME }}"
 
       - name: Build and push image
@@ -38,10 +38,25 @@ jobs:
         with:
           context: ./client
           file: ./client/Dockerfile
-          push: true
+          push: ${{ github.event_name != 'pull_request' }}
           tags: |
             ${{ vars.ACR_LOGIN_SERVER }}/${{ vars.ACR_REPOSITORY }}:${{ github.sha }}
             ${{ vars.ACR_LOGIN_SERVER }}/${{ vars.ACR_REPOSITORY }}:latest
+
+  deploy:
+    name: Deploy to Azure Container App
+    if: github.event_name != 'pull_request'
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Deploy to Azure Container App
         uses: azure/container-apps-deploy-action@v2
