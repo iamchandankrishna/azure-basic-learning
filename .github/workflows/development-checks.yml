@@ -1,0 +1,40 @@
+name: Development client checks
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - "client/**"
+      - ".github/workflows/development-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-typecheck:
+    name: ESLint and TypeScript check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: client
+        run: npm run lint
+
+      - name: Run TypeScript type check
+        working-directory: client
+        run: npm run typecheck
