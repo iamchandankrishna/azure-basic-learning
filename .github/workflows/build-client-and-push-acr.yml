@@ -16,6 +16,7 @@ jobs:
   build-and-push:
     name: Build client image
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
       - name: Check out repository
