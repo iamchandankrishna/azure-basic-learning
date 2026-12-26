@@ -1,7 +1,8 @@
 name: Security Scan
 
 on:
-  pull_request:
+  workflow_call:
+  push:
     branches:
       - production
 
@@ -43,3 +44,26 @@ jobs:
         uses: gitleaks/gitleaks-action@v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  npm-audit:
+    name: npm dependency audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        working-directory: client
+        run: npm ci --ignore-scripts
+
+      - name: Audit dependencies
+        working-directory: client
+        run: npm audit --audit-level=high

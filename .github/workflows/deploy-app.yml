@@ -13,8 +13,16 @@ permissions:
   id-token: write
 
 jobs:
+  security:
+    name: Security Scan
+    uses: ./.github/workflows/security-scan.yml
+    permissions:
+      contents: read
+      security-events: write
+
   build-and-push:
     name: Build client image
+    needs: security
     runs-on: ubuntu-latest
     environment: production
 
