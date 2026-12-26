@@ -7,7 +7,6 @@ on:
     paths:
       - "client/**"
       - ".github/workflows/development-checks.yml"
-  workflow_dispatch:
 
 permissions:
   contents: read
