@@ -3,24 +3,27 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/build-client-and-push-acr.yml':
+    '.github/workflows/deploy-app.yml':
         - 'actions/checkout@v7.0.1'
         - 'azure/login@v3.1.1'
         - 'docker/build-push-action@v7.4.0'
         - 'azure/login@v2.3.2'
         - 'azure/container-apps-deploy-action@v2'
-    '.github/workflows/codeql.yml':
+    '.github/workflows/security-scan.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/codeql-action@v4.39.7'
-    '.github/workflows/development-checks.yml':
-        - 'actions/checkout@v4.4.0'
-        - 'actions/setup-node@v4.4.0'
-    '.github/workflows/secret-scanning.yml':
         - 'actions/checkout@v7.0.1'
         - 'gitleaks/gitleaks-action@v3.0.0'
-    '.github/workflows/sonarqube-client.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v4.4.0'
+    '.github/workflows/code-quality.yml':
+        - 'actions/checkout@v4.4.0'
+        - 'actions/setup-node@v4.4.0'
         - 'actions/checkout@v7.0.1'
         - 'SonarSource/sonarqube-scan-action@v5.3.2'
+    '.github/workflows/unit-tests.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v4.4.0'
 dependencies:
     'actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809':
         ref: 'v4.2.4'

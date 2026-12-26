@@ -1,4 +1,4 @@
-name: Build and push client image to Azure Container Registry
+name: Deploy App
 
 on:
   push:
@@ -6,15 +6,23 @@ on:
       - production
     paths:
       - "client/**"
-      - ".github/workflows/build-client-and-push-acr.yml"
+      - ".github/workflows/deploy-app.yml"
     
 permissions:
   contents: read
   id-token: write
 
 jobs:
+  security:
+    name: Security Scan
+    uses: ./.github/workflows/security-scan.yml
+    permissions:
+      contents: read
+      security-events: write
+
   build-and-push:
     name: Build client image
+    needs: security
     runs-on: ubuntu-latest
     environment: production
 
