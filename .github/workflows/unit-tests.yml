@@ -1,4 +1,4 @@
-name: Development client checks
+name: Unit Tests
 
 on:
   push:
@@ -6,22 +6,22 @@ on:
       - development
     paths:
       - "client/**"
-      - ".github/workflows/development-checks.yml"
+      - ".github/workflows/unit-tests.yml"
 
 permissions:
   contents: read
 
 jobs:
-  lint-and-typecheck:
-    name: ESLint and TypeScript check
+  unit-tests:
+    name: Run Vitest
     runs-on: ubuntu-latest
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4.4.0
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4.4.0
+        uses: actions/setup-node@v5.0.0
         with:
           node-version: 22
           cache: npm
@@ -29,12 +29,8 @@ jobs:
 
       - name: Install dependencies
         working-directory: client
-        run: npm ci
+        run: npm ci --ignore-scripts
 
-      - name: Run ESLint
+      - name: Run unit tests
         working-directory: client
-        run: npm run lint
-
-      - name: Run TypeScript type check
-        working-directory: client
-        run: npm run typecheck
+        run: npm test

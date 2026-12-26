@@ -1,0 +1,62 @@
+name: Code Quality
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - "client/**"
+      - ".github/workflows/code-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-typecheck:
+    name: ESLint and TypeScript check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        working-directory: client
+        run: npm ci --ignore-scripts
+
+      - name: Run ESLint
+        working-directory: client
+        run: npm run lint
+
+      - name: Run TypeScript type check
+        working-directory: client
+        run: npm run typecheck
+
+  sonarqube:
+    name: SonarQube analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Run SonarQube analysis
+        uses: SonarSource/sonarqube-scan-action@v9.0.0
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          projectBaseDir: client
+          args: >
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.sources=src
