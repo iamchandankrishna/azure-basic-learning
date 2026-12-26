@@ -3,7 +3,7 @@ name: Code Quality
 on:
   push:
     branches:
-      - production
+      - development
     paths:
       - "client/**"
       - ".github/workflows/code-quality.yml"

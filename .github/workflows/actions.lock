@@ -12,9 +12,7 @@ workflows:
     '.github/workflows/security-scan.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/codeql-action@v4.39.7'
-        - 'actions/checkout@v7.0.1'
         - 'gitleaks/gitleaks-action@v3.0.0'
-        - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v4.4.0'
     '.github/workflows/code-quality.yml':
         - 'actions/checkout@v4.4.0'
