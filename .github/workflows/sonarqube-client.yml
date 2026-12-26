@@ -1,0 +1,34 @@
+name: SonarQube client analysis
+
+on:
+  pull_request:
+    branches:
+      - production
+    paths:
+      - "client/**"
+      - ".github/workflows/sonarqube-client.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  sonarqube:
+    name: Analyze client with SonarQube
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run SonarQube analysis
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          projectBaseDir: client
+          args: >
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.sources=src

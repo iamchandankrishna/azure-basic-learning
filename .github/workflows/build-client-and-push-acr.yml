@@ -1,13 +1,13 @@
 name: Build and push client image to Azure Container Registry
 
 on:
-  pull_request:
+  push:
     branches:
       - production
     paths:
       - "client/**"
       - ".github/workflows/build-client-and-push-acr.yml"
-
+    
 permissions:
   contents: read
   id-token: write
@@ -16,6 +16,7 @@ jobs:
   build-and-push:
     name: Build client image
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
       - name: Check out repository
