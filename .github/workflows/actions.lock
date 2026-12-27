@@ -65,7 +65,7 @@ dependencies:
         owner_id: 12783832
         repo_id: 268833180
     'aquasecurity/setup-trivy@e6c2c5e321ed9123bda567646e2f96565e34abe1':
-        ref: 'v0.2.4'
+        ref: 'v0.2.6'
         commit: 'sha1-e6c2c5e321ed9123bda567646e2f96565e34abe1'
         owner_id: 12783832
         repo_id: 869952525
