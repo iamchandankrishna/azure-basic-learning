@@ -42,15 +42,30 @@ jobs:
         if: github.event_name != 'pull_request'
         run: az acr login --name "${{ vars.ACR_NAME }}"
 
-      - name: Build and push image
+      - name: Build image
         uses: docker/build-push-action@v7.4.0
         with:
           context: ./client
           file: ./client/Dockerfile
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: |
-            ${{ vars.ACR_LOGIN_SERVER }}/${{ vars.ACR_REPOSITORY }}:${{ github.sha }}
-            ${{ vars.ACR_LOGIN_SERVER }}/${{ vars.ACR_REPOSITORY }}:latest
+          load: true
+          push: false
+          tags: client:${{ github.sha }}
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: image
+          image-ref: client:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          severity: CRITICAL,HIGH
+
+      - name: Push image to Azure Container Registry
+        run: |
+          docker tag "client:${{ github.sha }}" "${{ vars.ACR_LOGIN_SERVER }}/${{ vars.ACR_REPOSITORY }}:${{ github.sha }}"
+          docker tag "client:${{ github.sha }}" "${{ vars.ACR_LOGIN_SERVER }}/${{ vars.ACR_REPOSITORY }}:latest"
+          docker push "${{ vars.ACR_LOGIN_SERVER }}/${{ vars.ACR_REPOSITORY }}:${{ github.sha }}"
+          docker push "${{ vars.ACR_LOGIN_SERVER }}/${{ vars.ACR_REPOSITORY }}:latest"
 
   deploy:
     name: Deploy to Azure Container App
