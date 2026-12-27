@@ -7,6 +7,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'azure/login@v3.1.1'
         - 'docker/build-push-action@v7.4.0'
+        - 'aquasecurity/trivy-action@v0.33.1'
         - 'azure/login@v2.3.2'
         - 'azure/container-apps-deploy-action@v2'
     '.github/workflows/security-scan.yml':
@@ -58,6 +59,11 @@ dependencies:
         commit: 'sha1-dd104cccd42cbd608de2c6d3d0c5822097a29b4e'
         owner_id: 6844498
         repo_id: 210798615
+    'aquasecurity/trivy-action@v0.33.1':
+        ref: 'v0.33.1'
+        commit: 'sha1-b6643a29fecd7f34b3597bc6acb0a98b03d33ff8'
+        owner_id: 12783832
+        repo_id: 268833180
     'docker/build-push-action@v7.4.0':
         ref: 'v7.4.0'
         commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'
