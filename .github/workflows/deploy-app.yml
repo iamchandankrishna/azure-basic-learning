@@ -52,7 +52,7 @@ jobs:
           push: false
           tags: client:${{ github.sha }}
 
-      - name: Scan image with Trivy
+      - name: Scan image with Trivy v0.36.0
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
