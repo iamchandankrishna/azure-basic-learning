@@ -1,14 +1,8 @@
 name: Deploy App
 
 on:
-  push:
-    branches:
-      - development
-    paths:
-      - "client/**"
-      - ".github/workflows/deploy-app.yml"
   workflow_dispatch:
-    
+
 permissions:
   contents: read
   id-token: write
@@ -30,6 +24,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.ref }}
 
       - name: Sign in to Azure with OIDC
         if: github.event_name != 'pull_request'
