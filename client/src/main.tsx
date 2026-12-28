@@ -1,10 +1,20 @@
+import { PublicClientApplication } from '@azure/msal-browser';
+import { MsalProvider } from '@azure/msal-react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { msalConfig } from './msalConfig';
+
+const msalInstance = new PublicClientApplication(msalConfig);
+
+await msalInstance.initialize();
+await msalInstance.handleRedirectPromise();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <MsalProvider instance={msalInstance}>
+      <App />
+    </MsalProvider>
   </StrictMode>,
 );
