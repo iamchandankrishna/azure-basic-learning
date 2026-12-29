@@ -1,0 +1,9 @@
+.venv/
+data/
+__pycache__/
+*.py[cod]
+
+
+# Local environment variables (keep sample files)
+.env*
+!.env.example

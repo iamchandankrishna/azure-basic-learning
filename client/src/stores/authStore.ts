@@ -3,6 +3,7 @@ import {
   type IPublicClientApplication,
 } from '@azure/msal-browser';
 import { create } from 'zustand';
+import { apiScope } from '../msalConfig';
 
 interface AuthState {
   account: AccountInfo | null;
@@ -31,7 +32,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     try {
       await instance.loginRedirect({
-        scopes: ['User.Read'],
+        scopes: [apiScope],
       });
     } catch (error) {
       set({

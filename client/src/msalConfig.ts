@@ -9,6 +9,9 @@ if (!clientId) {
 }
 
 const tenantId = import.meta.env.VITE_MSAL_TENANT_ID || 'consumers';
+export const apiScope =
+  import.meta.env.VITE_MSAL_API_SCOPE ||
+  `api://${clientId}/access_as_user`;
 
 export const msalConfig: Configuration = {
   auth: {

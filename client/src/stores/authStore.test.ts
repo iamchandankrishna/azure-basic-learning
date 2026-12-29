@@ -1,6 +1,7 @@
 import { type AccountInfo } from '@azure/msal-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { apiScope } from '../msalConfig';
 import { type AuthClient, useAuthStore } from './authStore';
 
 const account: AccountInfo = {
@@ -49,7 +50,7 @@ describe('authStore', () => {
     await useAuthStore.getState().login(instance);
 
     expect(instance.loginRedirect).toHaveBeenCalledWith({
-      scopes: ['User.Read'],
+      scopes: [apiScope],
     });
     expect(useAuthStore.getState().isBusy).toBe(true);
   });
