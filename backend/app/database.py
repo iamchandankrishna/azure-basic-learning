@@ -1,8 +1,13 @@
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Iterator
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 import psycopg
+from alembic import command
+from alembic.config import Config
 from psycopg.rows import dict_row
+from psycopg import sql
 
 from .config import get_settings
 
@@ -21,27 +26,77 @@ def _connect() -> psycopg.Connection:
     )
 
 
-def initialize_database() -> None:
-    connection = _connect()
-    try:
-        connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                subject VARCHAR(255) PRIMARY KEY,
-                tenant_id VARCHAR(255) NOT NULL,
-                email VARCHAR(255),
-                name VARCHAR(255),
-                created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+def _maintenance_url(database_url: str) -> str:
+    parsed = urlsplit(database_url)
+    return urlunsplit(
+        (parsed.scheme, parsed.netloc, "/postgres", parsed.query, parsed.fragment)
+    )
+
+
+def _ensure_database_exists(database_url: str) -> None:
+    parsed = urlsplit(database_url)
+    database_name = unquote(parsed.path.lstrip("/"))
+    if not database_name:
+        raise RuntimeError("DATABASE_URL must include a database name.")
+
+    if database_name == "postgres":
+        return
+
+    maintenance_url = _maintenance_url(database_url)
+    with psycopg.connect(
+        maintenance_url,
+        autocommit=True,
+        sslmode="require",
+        connect_timeout=10,
+    ) as connection:
+        exists = connection.execute(
+            "SELECT 1 FROM pg_database WHERE datname = %s",
+            (database_name,),
+        ).fetchone()
+        if exists is None:
+            connection.execute(
+                sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database_name))
             )
-            """
+
+
+def bootstrap_database() -> None:
+    settings = get_settings()
+    if not settings.database_url:
+        raise RuntimeError(
+            "DATABASE_URL is required for Azure Database for PostgreSQL."
         )
-        connection.commit()
-    except Exception:
-        connection.rollback()
-        raise
-    finally:
-        connection.close()
+
+    _ensure_database_exists(settings.database_url)
+
+    alembic_config = Config(
+        str(Path(__file__).resolve().parents[1] / "alembic.ini")
+    )
+    alembic_config.set_main_option(
+        "script_location",
+        str(Path(__file__).resolve().parents[1] / "alembic"),
+    )
+    with _connect() as connection:
+        users_exists = connection.execute(
+            "SELECT to_regclass('public.users') IS NOT NULL AS exists"
+        ).fetchone()["exists"]
+        version_exists = connection.execute(
+            "SELECT to_regclass('public.alembic_version') IS NOT NULL AS exists"
+        ).fetchone()["exists"]
+        current_revision = None
+        if version_exists:
+            row = connection.execute(
+                "SELECT version_num FROM alembic_version"
+            ).fetchone()
+            current_revision = row["version_num"] if row else None
+
+    if users_exists and current_revision is None:
+        command.stamp(alembic_config, "head")
+    else:
+        command.upgrade(alembic_config, "head")
+
+
+def initialize_database() -> None:
+    bootstrap_database()
 
 
 @contextmanager

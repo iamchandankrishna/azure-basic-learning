@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .database import initialize_database
+from .database import bootstrap_database
 from .routers.auth import router as auth_router
 from .routers.users import router as users_router
 
@@ -18,7 +18,7 @@ app.add_middleware(
 
 @app.on_event("startup")
 def startup() -> None:
-    initialize_database()
+    bootstrap_database()
 
 
 app.include_router(auth_router)

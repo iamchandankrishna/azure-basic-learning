@@ -31,6 +31,35 @@ Run:
 python -m uv run uvicorn app.main:app --reload
 ```
 
+On startup, `bootstrap_database()` ensures the database named in `DATABASE_URL`
+exists, then runs Alembic migrations. The initial migration creates the
+`users` table. Existing databases with a `users` table but no Alembic revision
+are stamped at the current migration head.
+
+## Basic Alembic commands
+
+Run these commands from the `backend` directory:
+
+```powershell
+# Apply all pending migrations
+python -m uv run alembic upgrade head
+
+# Show the current database revision
+python -m uv run alembic current
+
+# Show migration history
+python -m uv run alembic history
+
+# Create a new migration file
+python -m uv run alembic revision -m "describe your change"
+
+# Downgrade one revision
+python -m uv run alembic downgrade -1
+
+# Stamp the database at the latest migration without running it
+python -m uv run alembic stamp head
+```
+
 ## Authentication flow
 
 1. MSAL redirects the user through Microsoft sign-in/sign-up.
