@@ -1,4 +1,5 @@
 from typing import Annotated, Any
+import logging
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -9,6 +10,7 @@ from .config import get_settings
 
 bearer_scheme = HTTPBearer(auto_error=False)
 jwk_clients: dict[str, PyJWKClient] = {}
+logger = logging.getLogger(__name__)
 
 
 def _get_jwk_client(jwks_url: str) -> PyJWKClient:
@@ -28,7 +30,7 @@ def verify_msal_token(token: str) -> dict[str, Any]:
             token,
             signing_key.key,
             algorithms=["RS256"],
-            audience=settings.audience,
+            audience=[settings.azure_client_id, settings.audience],
             issuer=settings.azure_expected_issuer,
             options={
                 "verify_signature": True,
@@ -39,9 +41,10 @@ def verify_msal_token(token: str) -> dict[str, Any]:
             },
         )
     except (jwt.PyJWTError, ValueError) as error:
+        logger.warning("Microsoft access token validation failed: %s", error)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired Microsoft access token.",
+            detail=f"Invalid or expired Microsoft access token: {error}",
             headers={"WWW-Authenticate": "Bearer"},
         ) from error
 

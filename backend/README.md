@@ -38,6 +38,8 @@ python -m uv run uvicorn app.main:app --reload
 3. `POST /auth/signup` verifies the token and creates/upserts the local user.
 4. `POST /auth/signin` verifies the token and requires an existing local user.
 5. `GET /auth/me` verifies the token and returns token claims as a user.
+6. `GET /users` verifies the token and returns every local account stored by
+   signup.
 
 All protected endpoints require:
 
