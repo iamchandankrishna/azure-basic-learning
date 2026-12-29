@@ -1,33 +1,27 @@
-const apiBaseUrl =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+import { apiClient } from './apiClient';
+
+export {
+  clearBackendToken,
+  getBackendToken,
+  storeBackendToken,
+} from './apiClient';
 
 export type AuthEndpoint = 'signin' | 'signup';
 
 export interface AuthResponse {
   status?: string;
+  access_token?: string;
+  token_type?: string;
 }
 
 export const authenticate = async (
   accessToken: string,
   endpoint: AuthEndpoint,
 ): Promise<AuthResponse> => {
-  const response = await fetch(`${apiBaseUrl}/auth/${endpoint}`, {
+  const body = await apiClient(`/auth/${endpoint}`, {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
+    bearerToken: accessToken,
   });
-  const body = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const detail =
-      body && typeof body.detail === 'string'
-        ? body.detail
-        : `Backend ${endpoint} failed.`;
-    const error = new Error(detail) as Error & { status?: number };
-    error.status = response.status;
-    throw error;
-  }
 
   return body as AuthResponse;
 };

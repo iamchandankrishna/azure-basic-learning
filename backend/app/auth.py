@@ -1,5 +1,6 @@
 from typing import Annotated, Any
 import logging
+from datetime import datetime, timedelta, timezone
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -7,10 +8,13 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
 
 from .config import get_settings
+from .models import AuthUser
 
 bearer_scheme = HTTPBearer(auto_error=False)
 jwk_clients: dict[str, PyJWKClient] = {}
 logger = logging.getLogger(__name__)
+BACKEND_JWT_ISSUER = "azure-basic-learning-backend"
+BACKEND_JWT_AUDIENCE = "azure-basic-learning-api"
 
 
 def _get_jwk_client(jwks_url: str) -> PyJWKClient:
@@ -73,6 +77,68 @@ def verify_msal_token(token: str) -> dict[str, Any]:
     return claims
 
 
+def create_backend_token(user: AuthUser) -> str:
+    settings = get_settings()
+    if not settings.backend_jwt_secret:
+        raise RuntimeError(
+            "BACKEND_JWT_SECRET is required to issue backend bearer tokens."
+        )
+
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": user.subject,
+        "tid": user.tenant_id,
+        "iat": now,
+        "exp": now + timedelta(minutes=settings.backend_jwt_expiry_minutes),
+        "iss": BACKEND_JWT_ISSUER,
+        "aud": BACKEND_JWT_AUDIENCE,
+    }
+    return jwt.encode(
+        payload,
+        settings.backend_jwt_secret,
+        algorithm="HS256",
+    )
+
+
+def verify_backend_token(token: str) -> dict[str, Any]:
+    settings = get_settings()
+    if not settings.backend_jwt_secret:
+        raise RuntimeError(
+            "BACKEND_JWT_SECRET is required to verify backend bearer tokens."
+        )
+
+    try:
+        claims = jwt.decode(
+            token,
+            settings.backend_jwt_secret,
+            algorithms=["HS256"],
+            audience=BACKEND_JWT_AUDIENCE,
+            issuer=BACKEND_JWT_ISSUER,
+            options={
+                "verify_signature": True,
+                "verify_exp": True,
+                "verify_nbf": True,
+                "verify_aud": True,
+                "verify_iss": True,
+            },
+        )
+    except (jwt.PyJWTError, ValueError) as error:
+        logger.warning("Backend bearer token validation failed: %s", error)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=f"Invalid or expired backend bearer token: {error}",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from error
+
+    if not claims.get("sub"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Backend bearer token has no subject.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return claims
+
+
 async def get_current_claims(
     credentials: Annotated[
         HTTPAuthorizationCredentials | None, Depends(bearer_scheme)
@@ -85,4 +151,18 @@ async def get_current_claims(
             headers={"WWW-Authenticate": "Bearer"},
         )
     return verify_msal_token(credentials.credentials)
+
+
+async def get_current_backend_claims(
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None, Depends(bearer_scheme)
+    ],
+) -> dict[str, Any]:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="A backend bearer access token is required.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return verify_backend_token(credentials.credentials)
 

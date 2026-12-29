@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     azure_expected_issuer: str = PERSONAL_ACCOUNT_ISSUER
     azure_allowed_tenant_id: str = PERSONAL_ACCOUNT_TENANT_ID
     azure_required_scope: str = "access_as_user"
+    backend_jwt_secret: str = ""
+    backend_jwt_expiry_minutes: int = 30
     database_url: str = ""
     cors_origins: str = "http://localhost:5173"
 

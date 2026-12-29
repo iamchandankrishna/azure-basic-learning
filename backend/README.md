@@ -22,6 +22,11 @@ include `sslmode=require`, for example:
 postgresql://username:password@server.postgres.database.azure.com:5432/database?sslmode=require
 ```
 
+Set `BACKEND_JWT_SECRET` to a long, random secret used to issue and verify the
+backend's own bearer tokens. Microsoft access tokens are accepted only by
+`POST /auth/signup` and `POST /auth/signin`; the backend bearer token returned
+by those endpoints is used for `/auth/me` and `/users`.
+
 The Azure PostgreSQL server firewall or Entra networking rules must allow the
 backend's outbound IP address.
 
@@ -66,14 +71,21 @@ python -m uv run alembic stamp head
 2. The frontend requests the API scope and gets an access token.
 3. `POST /auth/signup` verifies the token and creates/upserts the local user.
 4. `POST /auth/signin` verifies the token and requires an existing local user.
-5. `GET /auth/me` verifies the token and returns token claims as a user.
-6. `GET /users` verifies the token and returns every local account stored by
+5. A successful signup or signin returns a backend bearer token.
+6. `GET /auth/me` verifies the backend bearer token and returns the local user.
+7. `GET /users` verifies the backend bearer token and returns every local account stored by
    signup.
 
-All protected endpoints require:
+Microsoft signup/signin endpoints require:
 
 ```text
 Authorization: Bearer <MSAL access token>
+```
+
+Backend-protected endpoints require:
+
+```text
+Authorization: Bearer <backend access token>
 ```
 
 The token must have audience `AZURE_API_AUDIENCE` (or `AZURE_CLIENT_ID`), issuer

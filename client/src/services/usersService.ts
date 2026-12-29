@@ -1,5 +1,4 @@
-const apiBaseUrl =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+import { apiClient } from './apiClient';
 
 export interface LocalUser {
   subject: string;
@@ -22,21 +21,8 @@ const isLocalUser = (value: unknown): value is LocalUser => {
   );
 };
 
-export const getUsers = async (accessToken: string): Promise<LocalUser[]> => {
-  const response = await fetch(`${apiBaseUrl}/users`, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  const body = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const detail =
-      body && typeof body.detail === 'string'
-        ? body.detail
-        : 'Failed to load users.';
-    throw new Error(detail);
-  }
+export const getUsers = async (): Promise<LocalUser[]> => {
+  const body = await apiClient('/users');
 
   if (!Array.isArray(body) || !body.every(isLocalUser)) {
     throw new Error('The users response was invalid.');

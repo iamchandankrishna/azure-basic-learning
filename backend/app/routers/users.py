@@ -2,7 +2,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends
 
-from ..auth import get_current_claims
+from ..auth import get_current_backend_claims
 from ..database import database
 from ..models import AuthUser
 
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 @router.get("", response_model=list[AuthUser])
 def list_users(
-    claims: dict[str, Any] = Depends(get_current_claims),
+    claims: dict[str, Any] = Depends(get_current_backend_claims),
 ) -> list[AuthUser]:
     with database() as connection:
         rows = connection.execute(

@@ -3,7 +3,10 @@ import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import './Login.css';
 import { apiScope } from './msalConfig';
-import { authenticate } from './services/authService';
+import {
+  authenticate,
+  storeBackendToken,
+} from './services/authService';
 import { useAuthStore } from './stores/authStore';
 
 function Profile() {
@@ -42,6 +45,10 @@ function Profile() {
       .then(async ({ accessToken }) => {
         try {
           const result = await authenticate(accessToken, action);
+          if (!result.access_token) {
+            throw new Error('Backend did not return a bearer token.');
+          }
+          storeBackendToken(result.access_token);
           setBackendMessage(
             result.status === 'created'
               ? 'Account created and signed in.'
@@ -55,6 +62,10 @@ function Profile() {
 
           if (action === 'signin' && status === 404) {
             const result = await authenticate(accessToken, 'signup');
+            if (!result.access_token) {
+              throw new Error('Backend did not return a bearer token.');
+            }
+            storeBackendToken(result.access_token);
             setBackendMessage(
               result.status === 'created'
                 ? 'Account created and signed in.'

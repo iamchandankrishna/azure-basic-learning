@@ -1,25 +1,16 @@
-import { useMsal } from '@azure/msal-react';
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import './Login.css';
-import { apiScope } from './msalConfig';
+import { getBackendToken } from './services/authService';
 import { getUsers, type LocalUser } from './services/usersService';
-import { useAuthStore } from './stores/authStore';
 
 function Users() {
-  const { instance, accounts } = useMsal();
-  const account = useAuthStore((state) => state.account);
-  const setAccount = useAuthStore((state) => state.setAccount);
   const [users, setUsers] = useState<LocalUser[]>([]);
   const [usersError, setUsersError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    setAccount(accounts[0] ?? null);
-  }, [accounts, setAccount]);
-
-  useEffect(() => {
-    if (!account) {
+    if (!getBackendToken()) {
       setUsers([]);
       setUsersError('');
       setIsLoading(false);
@@ -30,12 +21,7 @@ function Users() {
     setUsersError('');
     setIsLoading(true);
 
-    void instance
-      .acquireTokenSilent({
-        account,
-        scopes: [apiScope],
-      })
-      .then(({ accessToken }) => getUsers(accessToken))
+    void getUsers()
       .then(setUsers)
       .catch((error: unknown) => {
         setUsersError(
@@ -43,7 +29,7 @@ function Users() {
         );
       })
       .finally(() => setIsLoading(false));
-  }, [account, instance]);
+  }, []);
 
   return (
     <main className="auth-card">
@@ -54,7 +40,7 @@ function Users() {
       <span className="eyebrow">LOCAL ACCOUNTS</span>
       <h1>Signed-up users</h1>
 
-      {!account ? (
+      {!getBackendToken() ? (
         <p>Sign in on the profile route to view signed-up users.</p>
       ) : usersError ? (
         <p className="auth-error" role="alert">
