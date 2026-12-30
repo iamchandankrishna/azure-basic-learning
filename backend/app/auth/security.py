@@ -7,8 +7,8 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
 
-from .config import get_settings
-from .models import AuthUser
+from ..config import get_settings
+from ..models import AuthUser
 
 bearer_scheme = HTTPBearer(auto_error=False)
 jwk_clients: dict[str, PyJWKClient] = {}
@@ -93,11 +93,7 @@ def create_backend_token(user: AuthUser) -> str:
         "iss": BACKEND_JWT_ISSUER,
         "aud": BACKEND_JWT_AUDIENCE,
     }
-    return jwt.encode(
-        payload,
-        settings.backend_jwt_secret,
-        algorithm="HS256",
-    )
+    return jwt.encode(payload, settings.backend_jwt_secret, algorithm="HS256")
 
 
 def verify_backend_token(token: str) -> dict[str, Any]:
@@ -165,4 +161,3 @@ async def get_current_backend_claims(
             headers={"WWW-Authenticate": "Bearer"},
         )
     return verify_backend_token(credentials.credentials)
-

@@ -59,7 +59,7 @@ def _ensure_database_exists(database_url: str) -> None:
             )
 
 
-def bootstrap_database() -> None:
+def initialize_database() -> None:
     settings = get_settings()
     if not settings.database_url:
         raise RuntimeError(
@@ -93,10 +93,6 @@ def bootstrap_database() -> None:
         command.stamp(alembic_config, "head")
     else:
         command.upgrade(alembic_config, "head")
-
-
-def initialize_database() -> None:
-    bootstrap_database()
 
 
 @contextmanager

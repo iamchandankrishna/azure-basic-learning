@@ -2,9 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .database import bootstrap_database
-from .routers.auth import router as auth_router
-from .routers.users import router as users_router
+from .database import initialize_database
+from .auth.router import router as auth_router
+from .users.router import router as users_router
 
 app = FastAPI(title="Azure MSAL FastAPI Backend", version="1.0.0")
 app.add_middleware(
@@ -18,7 +18,7 @@ app.add_middleware(
 
 @app.on_event("startup")
 def startup() -> None:
-    bootstrap_database()
+    initialize_database()
 
 
 app.include_router(auth_router)
