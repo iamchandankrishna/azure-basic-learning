@@ -4,8 +4,8 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
 RUN apk upgrade --no-cache \
-    && pip install --upgrade --no-cache-dir pip wheel==0.46.2 uv \
-    && pip install --force-reinstall --no-cache-dir setuptools==78.1.1 \
+    && pip install --upgrade --no-cache-dir pip uv \
+    && pip install --force-reinstall --no-cache-dir setuptools==78.1.1 wheel==0.46.2 jaraco.context==6.1.0 \
     && uv sync --frozen --no-dev
 
 COPY app ./app
