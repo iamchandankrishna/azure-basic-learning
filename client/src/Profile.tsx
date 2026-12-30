@@ -1,10 +1,15 @@
 import { useMsal } from '@azure/msal-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import './Login.css';
 import { apiScope } from './msalConfig';
+import {
+  authenticate,
+  storeBackendToken,
+} from './services/authService';
 import { useAuthStore } from './stores/authStore';
 
-function Login() {
+function Profile() {
   const { instance, accounts } = useMsal();
   const account = useAuthStore((state) => state.account);
   const error = useAuthStore((state) => state.error);
@@ -12,8 +17,8 @@ function Login() {
   const setAccount = useAuthStore((state) => state.setAccount);
   const login = useAuthStore((state) => state.login);
   const logout = useAuthStore((state) => state.logout);
-  const apiBaseUrl =
-    import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+  const [backendMessage, setBackendMessage] = useState('');
+  const [backendError, setBackendError] = useState('');
 
   useEffect(() => {
     setAccount(accounts[0] ?? null);
@@ -24,34 +29,69 @@ function Login() {
       return;
     }
 
-    const action = sessionStorage.getItem('auth_action') || 'signin';
+    const storedAction = sessionStorage.getItem('auth_action');
+    const action: 'signin' | 'signup' =
+      storedAction === 'signup' ? 'signup' : 'signin';
     sessionStorage.removeItem('auth_action');
+
+    setBackendError('');
+    setBackendMessage('');
 
     void instance
       .acquireTokenSilent({
         account,
         scopes: [apiScope],
       })
-      .then(({ accessToken }) =>
-        fetch(`${apiBaseUrl}/auth/${action}`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }),
-      )
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(await response.text());
+      .then(async ({ accessToken }) => {
+        try {
+          const result = await authenticate(accessToken, action);
+          if (!result.access_token) {
+            throw new Error('Backend did not return a bearer token.');
+          }
+          storeBackendToken(result.access_token);
+          setBackendMessage(
+            result.status === 'created'
+              ? 'Account created and signed in.'
+              : 'Signed in successfully.',
+          );
+        } catch (error) {
+          const status =
+            error instanceof Error && 'status' in error
+              ? (error as Error & { status?: number }).status
+              : undefined;
+
+          if (action === 'signin' && status === 404) {
+            const result = await authenticate(accessToken, 'signup');
+            if (!result.access_token) {
+              throw new Error('Backend did not return a bearer token.');
+            }
+            storeBackendToken(result.access_token);
+            setBackendMessage(
+              result.status === 'created'
+                ? 'Account created and signed in.'
+                : 'Signed in successfully.',
+            );
+            return;
+          }
+
+          throw error;
         }
       })
       .catch((error: unknown) => {
-        console.error('Backend authentication failed', error);
+        setBackendError(
+          error instanceof Error
+            ? error.message
+            : 'Backend authentication failed.',
+        );
       });
-  }, [account, apiBaseUrl, instance]);
+  }, [account, instance]);
 
   return (
     <main className="auth-card">
+      <nav className="route-nav" aria-label="Application routes">
+        <NavLink to="/profile">Profile</NavLink>
+        <NavLink to="/users">Users</NavLink>
+      </nav>
       <span className="eyebrow">MICROSOFT ACCOUNT</span>
       <h1>Sign in with Outlook</h1>
       <p>
@@ -110,8 +150,18 @@ function Login() {
           {error}
         </p>
       ) : null}
+      {backendMessage ? (
+        <p className="auth-success" role="status">
+          {backendMessage}
+        </p>
+      ) : null}
+      {backendError ? (
+        <p className="auth-error" role="alert">
+          {backendError}
+        </p>
+      ) : null}
     </main>
   );
 }
 
-export default Login;
+export default Profile;

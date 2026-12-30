@@ -11,4 +11,6 @@ class AuthUser(BaseModel):
 class AuthResponse(BaseModel):
     status: str
     user: AuthUser
+    access_token: str
+    token_type: str = "bearer"
 

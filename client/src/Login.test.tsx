@@ -7,6 +7,7 @@ import {
 import { MsalProvider } from '@azure/msal-react';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import App from './App';
@@ -43,7 +44,9 @@ const renderApp = async (): Promise<{
   await act(async () => {
     root.render(
       <MsalProvider instance={createMsalInstance()}>
-        <App />
+        <MemoryRouter initialEntries={['/profile']}>
+          <App />
+        </MemoryRouter>
       </MsalProvider>,
     );
   });

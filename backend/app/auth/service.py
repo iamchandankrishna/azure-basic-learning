@@ -1,0 +1,88 @@
+from typing import Any
+
+from fastapi import HTTPException, status
+
+from ..database import database
+from ..models import AuthUser
+from .security import create_backend_token
+
+
+def user_from_claims(claims: dict[str, Any]) -> AuthUser:
+    return AuthUser(
+        subject=str(claims["sub"]),
+        tenant_id=str(claims["tid"]),
+        email=claims.get("email") or claims.get("preferred_username"),
+        name=claims.get("name"),
+    )
+
+
+def upsert_user(user: AuthUser) -> bool:
+    with database() as connection:
+        cursor = connection.execute(
+            """
+            INSERT INTO users (subject, tenant_id, email, name)
+            VALUES (%s, %s, %s, %s)
+            ON CONFLICT(subject) DO NOTHING
+            """,
+            (user.subject, user.tenant_id, user.email, user.name),
+        )
+        created = cursor.rowcount == 1
+        if not created:
+            connection.execute(
+                """
+                UPDATE users SET
+                    tenant_id = %s,
+                    email = %s,
+                    name = %s,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE subject = %s
+                """,
+                (user.tenant_id, user.email, user.name, user.subject),
+            )
+        return created
+
+
+def sign_in_user(subject: str) -> AuthUser:
+    with database() as connection:
+        row = connection.execute(
+            "SELECT subject, tenant_id, email, name FROM users WHERE subject = %s",
+            (subject,),
+        ).fetchone()
+
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No local account exists. Call /auth/signup first.",
+        )
+
+    return AuthUser(
+        subject=row["subject"],
+        tenant_id=row["tenant_id"],
+        email=row["email"],
+        name=row["name"],
+    )
+
+
+def get_local_user(subject: str) -> AuthUser:
+    with database() as connection:
+        row = connection.execute(
+            "SELECT subject, tenant_id, email, name FROM users WHERE subject = %s",
+            (subject,),
+        ).fetchone()
+
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No local account exists for this backend bearer token.",
+        )
+
+    return AuthUser(
+        subject=row["subject"],
+        tenant_id=row["tenant_id"],
+        email=row["email"],
+        name=row["name"],
+    )
+
+
+def issue_backend_token(user: AuthUser) -> str:
+    return create_backend_token(user)
