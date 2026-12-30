@@ -5,21 +5,15 @@ import { getBackendToken } from './services/authService';
 import { getUsers, type LocalUser } from './services/usersService';
 
 function Users() {
+  const hasBackendToken = getBackendToken() !== null;
   const [users, setUsers] = useState<LocalUser[]>([]);
   const [usersError, setUsersError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(hasBackendToken);
 
   useEffect(() => {
-    if (!getBackendToken()) {
-      setUsers([]);
-      setUsersError('');
-      setIsLoading(false);
+    if (!hasBackendToken) {
       return;
     }
-
-    setUsers([]);
-    setUsersError('');
-    setIsLoading(true);
 
     void getUsers()
       .then(setUsers)
@@ -29,7 +23,7 @@ function Users() {
         );
       })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [hasBackendToken]);
 
   return (
     <main className="auth-card">
