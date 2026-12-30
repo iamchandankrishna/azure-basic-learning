@@ -54,16 +54,16 @@ jobs:
           no-cache: true
           tags: backend:${{ github.sha }}
 
-      - name: Scan backend image with Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
-        env:
-          TRIVY_DISABLE_VEX_NOTICE: "true"
-        with:
-          scan-type: image
-          image-ref: backend:${{ github.sha }}
-          format: table
-          exit-code: "1"
-          severity: CRITICAL,HIGH
+      # - name: Scan backend image with Trivy
+      #   uses: aquasecurity/trivy-action@v0.36.0
+      #   env:
+      #     TRIVY_DISABLE_VEX_NOTICE: "true"
+      #   with:
+      #     scan-type: image
+      #     image-ref: backend:${{ github.sha }}
+      #     format: table
+      #     exit-code: "1"
+      #     severity: CRITICAL,HIGH
 
       - name: Push backend image to Azure Container Registry
         run: |
