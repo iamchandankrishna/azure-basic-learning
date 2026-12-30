@@ -4,7 +4,8 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
 RUN apk upgrade --no-cache \
-    && pip install --upgrade --no-cache-dir pip setuptools wheel==0.46.2 uv \
+    && pip install --upgrade --no-cache-dir pip wheel==0.46.2 uv \
+    && pip install --force-reinstall --no-cache-dir setuptools==78.1.1 \
     && uv sync --frozen --no-dev
 
 COPY app ./app
