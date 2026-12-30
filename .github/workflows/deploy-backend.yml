@@ -8,14 +8,23 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"
+      - ".github/workflows/security-scan-backend.yml"
 
 permissions:
   contents: read
   id-token: write
 
 jobs:
+  security:
+    name: Security Scan
+    uses: ./.github/workflows/security-scan-backend.yml
+    permissions:
+      contents: read
+      security-events: write
+
   build-and-push:
     name: Build backend image
+    needs: security
     runs-on: ubuntu-latest
     environment: production
 
@@ -23,7 +32,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
 
       - name: Sign in to Azure with OIDC
         uses: azure/login@v3.1.1
@@ -42,10 +51,13 @@ jobs:
           file: ./backend/Dockerfile
           load: true
           push: false
+          no-cache: true
           tags: backend:${{ github.sha }}
 
       - name: Scan backend image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          TRIVY_DISABLE_VEX_NOTICE: "true"
         with:
           scan-type: image
           image-ref: backend:${{ github.sha }}

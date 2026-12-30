@@ -1,5 +1,7 @@
 FROM python:3.11-alpine3.23
 
+ENV TRIVY_DISABLE_VEX_NOTICE=true
+
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
