@@ -1,9 +1,10 @@
-FROM python:3.11-slim
+FROM python:3.11-alpine3.23
 
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN pip install --no-cache-dir uv \
+RUN apk upgrade --no-cache \
+    && pip install --upgrade --no-cache-dir pip setuptools wheel==0.46.2 uv \
     && uv sync --frozen --no-dev
 
 COPY app ./app

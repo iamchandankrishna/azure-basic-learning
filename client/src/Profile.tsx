@@ -34,15 +34,15 @@ function Profile() {
       storedAction === 'signup' ? 'signup' : 'signin';
     sessionStorage.removeItem('auth_action');
 
-    setBackendError('');
-    setBackendMessage('');
-
     void instance
       .acquireTokenSilent({
         account,
         scopes: [apiScope],
       })
       .then(async ({ accessToken }) => {
+        setBackendError('');
+        setBackendMessage('');
+
         try {
           const result = await authenticate(accessToken, action);
           if (!result.access_token) {
@@ -63,7 +63,9 @@ function Profile() {
           if (action === 'signin' && status === 404) {
             const result = await authenticate(accessToken, 'signup');
             if (!result.access_token) {
-              throw new Error('Backend did not return a bearer token.');
+              throw new Error('Backend did not return a bearer token.', {
+                cause: error,
+              });
             }
             storeBackendToken(result.access_token);
             setBackendMessage(
