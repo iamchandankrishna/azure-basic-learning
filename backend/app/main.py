@@ -15,11 +15,19 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-
 @app.on_event("startup")
 def startup() -> None:
     initialize_database()
 
+
+@app.get("/")
+def server_running() -> dict[str, str]:
+    return {"status": "running", "message": "Server is running"}
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "healthy"}
 
 app.include_router(auth_router)
 app.include_router(users_router)
