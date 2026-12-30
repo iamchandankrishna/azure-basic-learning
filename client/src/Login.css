@@ -128,3 +128,56 @@ p {
   color: #b42318;
   font-size: 0.9rem;
 }
+
+.auth-success {
+  color: #107c10;
+  font-size: 0.9rem;
+  margin: 0;
+  text-align: center;
+}
+
+.route-nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.route-nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #667085;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.route-nav a.active {
+  background: #635bff;
+  color: #fff;
+}
+
+.user-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.user-list li {
+  padding: 12px 14px;
+  border: 1px solid #e8eaf1;
+  border-radius: 12px;
+}
+
+.user-list li strong,
+.user-list li span {
+  display: block;
+}
+
+.user-list li span {
+  margin-top: 3px;
+  color: #667085;
+  font-size: 0.875rem;
+}

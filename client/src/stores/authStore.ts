@@ -3,6 +3,8 @@ import {
   type IPublicClientApplication,
 } from '@azure/msal-browser';
 import { create } from 'zustand';
+import { apiScope } from '../msalConfig';
+import { clearBackendToken } from '../services/authService';
 
 interface AuthState {
   account: AccountInfo | null;
@@ -31,7 +33,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     try {
       await instance.loginRedirect({
-        scopes: ['User.Read'],
+        scopes: [apiScope],
       });
     } catch (error) {
       set({
@@ -45,6 +47,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   logout: async (instance) => {
     const account = get().account;
+    clearBackendToken();
 
     if (!account) {
       return;

@@ -1,0 +1,17 @@
+[project]
+name = "azure-msal-fastapi-backend"
+version = "1.0.0"
+description = "FastAPI backend that verifies Microsoft Entra MSAL access tokens"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
+    "psycopg[binary]>=3.2,<4",
+    "PyJWT[crypto]>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "uvicorn[standard]>=0.34,<1",
+    "alembic>=1.20.1",
+]
+
+[tool.uv]
+package = false
