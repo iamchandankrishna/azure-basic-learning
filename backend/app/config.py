@@ -5,7 +5,6 @@ from functools import lru_cache
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 PERSONAL_ACCOUNT_TENANT_ID = "9188040d-6c67-4c5b-b112-36a304b66dad"
 PERSONAL_ACCOUNT_ISSUER = (
     f"https://login.microsoftonline.com/{PERSONAL_ACCOUNT_TENANT_ID}/v2.0"

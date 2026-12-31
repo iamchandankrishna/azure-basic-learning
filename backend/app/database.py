@@ -1,15 +1,16 @@
 """PostgreSQL connection and database initialization helpers."""
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
 from urllib.parse import unquote, urlsplit, urlunsplit
 
 import psycopg
+from alembic.config import Config
 from psycopg import sql
 from psycopg.rows import dict_row
+
 from alembic import command
-from alembic.config import Config
 
 from .config import get_settings
 

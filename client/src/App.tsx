@@ -6,6 +6,7 @@ function App() {
   return (
     <Routes>
       <Route path="/profile" element={<Profile />} />
+
       <Route path="/users" element={<Users />} />
       <Route path="*" element={<Navigate to="/profile" replace />} />
     </Routes>

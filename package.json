@@ -1,0 +1,21 @@
+{
+  "name": "azure-basic-learning",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "prepare": "husky",
+    "hooks:lint-fix": "npm --prefix client run lint -- --fix && uv run --directory backend ruff check --fix --select E4,E7,E9,F app alembic tests"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.1"
+  },
+  "lint-staged": {
+    "backend/**/*.py": [
+      "uv run --project backend ruff format"
+    ],
+    "client/**/*.{js,jsx,ts,tsx,json,jsonc,css,scss,html,md}": [
+      "npm --prefix client exec prettier -- --write"
+    ]
+  }
+}

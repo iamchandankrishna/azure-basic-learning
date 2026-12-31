@@ -1,8 +1,5 @@
 """Tests for PostgreSQL connection helpers."""
 
-from contextlib import contextmanager
-from typing import Iterator
-
 import pytest
 
 from app import database
@@ -175,9 +172,8 @@ def test_database_context_rolls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     connection = FakeConnection()
     monkeypatch.setattr(database, "_connect", lambda: connection)
 
-    with pytest.raises(ValueError):
-        with database.database():
-            raise ValueError("failure")
+    with pytest.raises(ValueError), database.database():
+        raise ValueError("failure")
 
     assert connection.rolled_back is True
     assert connection.closed is True

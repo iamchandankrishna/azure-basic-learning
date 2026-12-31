@@ -1,8 +1,8 @@
 """Microsoft token validation and backend bearer token handling."""
 
-from typing import Annotated, Any
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+from typing import Annotated, Any
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -86,7 +86,7 @@ def create_backend_token(user: AuthUser) -> str:
             "BACKEND_JWT_SECRET is required to issue backend bearer tokens."
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     payload = {
         "sub": user.subject,
         "tid": user.tenant_id,

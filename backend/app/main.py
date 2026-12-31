@@ -3,9 +3,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .auth.router import router as auth_router
 from .config import get_settings
 from .database import initialize_database
-from .auth.router import router as auth_router
 from .users.router import router as users_router
 
 app = FastAPI(title="Azure MSAL FastAPI Backend", version="1.0.0")

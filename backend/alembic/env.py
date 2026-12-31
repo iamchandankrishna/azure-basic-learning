@@ -5,8 +5,8 @@
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
-from alembic import context
 
+from alembic import context
 from app.config import get_settings
 
 config = context.config

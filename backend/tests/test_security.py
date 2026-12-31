@@ -2,8 +2,8 @@
 
 import asyncio
 
-import pytest
 import jwt
+import pytest
 from fastapi import HTTPException
 
 from app.auth import security
