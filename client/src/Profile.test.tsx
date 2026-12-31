@@ -10,10 +10,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  authenticate,
-  storeBackendToken,
-} from './services/authService';
+import { authenticate, storeBackendToken } from './services/authService';
 import Profile from './Profile';
 
 vi.mock('@azure/msal-react', () => ({
@@ -90,7 +87,9 @@ describe('Profile authentication', () => {
       accessToken: 'msal-token',
     } as never);
     vi.mocked(authenticate)
-      .mockRejectedValueOnce(Object.assign(new Error('Missing'), { status: 404 }))
+      .mockRejectedValueOnce(
+        Object.assign(new Error('Missing'), { status: 404 }),
+      )
       .mockResolvedValueOnce({
         status: 'created',
         access_token: 'backend-token',
@@ -134,9 +133,7 @@ describe('Profile authentication', () => {
     vi.mocked(instance.acquireTokenSilent).mockRejectedValue('failed');
     const { container, root } = await renderProfile();
     await act(async () => Promise.resolve());
-    expect(container.textContent).toContain(
-      'Backend authentication failed.',
-    );
+    expect(container.textContent).toContain('Backend authentication failed.');
     await act(async () => root.unmount());
   });
 

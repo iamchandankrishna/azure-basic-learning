@@ -1,9 +1,6 @@
 // @vitest-environment jsdom
 
-import {
-  type AccountInfo,
-  PublicClientApplication,
-} from '@azure/msal-browser';
+import { type AccountInfo, PublicClientApplication } from '@azure/msal-browser';
 import { MsalProvider } from '@azure/msal-react';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';

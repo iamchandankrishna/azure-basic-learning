@@ -35,6 +35,10 @@ jobs:
         working-directory: client
         run: npm run lint
 
+      - name: Run Prettier formatting check
+        working-directory: client
+        run: npm run format:check
+
       - name: Run TypeScript type check
         working-directory: client
         run: npm run typecheck
