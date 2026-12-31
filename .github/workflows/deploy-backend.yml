@@ -80,16 +80,15 @@ jobs:
 
     steps:
       - name: Sign in to Azure with OIDC
-        uses: azure/login@v2.3.2
+        uses: azure/login@v3.1.1
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Deploy backend to Azure Container App
-        uses: azure/container-apps-deploy-action@v2
-        with:
-          acrName: ${{ vars.ACR_NAME }}
-          containerAppName: ${{ vars.BACKEND_CONTAINER_APP_NAME }}
-          resourceGroup: ${{ vars.AZURE_RESOURCE_GROUP }}
-          imageToDeploy: ${{ vars.ACR_LOGIN_SERVER }}/${{ vars.BACKEND_ACR_REPOSITORY }}:${{ github.sha }}
+        run: |
+          az containerapp update \
+            --name "${{ vars.BACKEND_CONTAINER_APP_NAME }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_LOGIN_SERVER }}/${{ vars.BACKEND_ACR_REPOSITORY }}:${{ github.sha }}"

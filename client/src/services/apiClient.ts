@@ -1,11 +1,7 @@
 import { getConfigValue } from '../runtimeConfig';
 
 const apiBaseUrl =
-  getConfigValue('VITE_API_BASE_URL') || 'https://azure-basic-learning-api.ashymushroom-f2711f52.centralindia.azurecontainerapps.io';
-
-// TODO: Will remove this console log after testing is complete. It is here to verify that the API base URL is being correctly retrieved from the runtime configuration. 
-console.log('API Base URL:', getConfigValue('VITE_API_BASE_URL'));
-console.log('apiBaseUrl:', apiBaseUrl);
+  getConfigValue('VITE_API_BASE_URL') || 'http://localhost:8000';
 
 const BACKEND_TOKEN_KEY = 'backend_bearer_token';
 
