@@ -3,8 +3,6 @@ name: Deploy Backend
 on:
   # workflow_dispatch:
   push:
-    branches:
-      - development
     paths:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"
@@ -54,16 +52,22 @@ jobs:
           no-cache: true
           tags: backend:${{ github.sha }}
 
-      # - name: Scan backend image with Trivy
-      #   uses: aquasecurity/trivy-action@v0.36.0
-      #   env:
-      #     TRIVY_DISABLE_VEX_NOTICE: "true"
-      #   with:
-      #     scan-type: image
-      #     image-ref: backend:${{ github.sha }}
-      #     format: table
-      #     exit-code: "1"
-      #     severity: CRITICAL,HIGH
+      - name: Verify backend build-tool versions
+        run: |
+          docker run --rm --entrypoint python "backend:${{ github.sha }}" -c \
+            "import importlib.metadata as m; expected={'setuptools':'84.2.1','wheel':'0.46.2','jaraco.context':'6.1.0'}; actual={name:m.version(name) for name in expected}; assert actual == expected, f'Unexpected build-tool versions: {actual}'"
+          docker run --rm --entrypoint /app/.venv/bin/python "backend:${{ github.sha }}" -c \
+            "import importlib.metadata as m; expected={'setuptools':'84.2.1','wheel':'0.46.2','jaraco.context':'6.1.0'}; actual={name:m.version(name) for name in expected}; assert actual == expected, f'Unexpected virtualenv build-tool versions: {actual}'"
+
+      - name: Scan backend image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: backend:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          severity: CRITICAL,HIGH
+          trivyignores: backend/.trivyignore
 
       - name: Push backend image to Azure Container Registry
         run: |
@@ -80,16 +84,15 @@ jobs:
 
     steps:
       - name: Sign in to Azure with OIDC
-        uses: azure/login@v2.3.2
+        uses: azure/login@v3.1.1
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Deploy backend to Azure Container App
-        uses: azure/container-apps-deploy-action@v2
-        with:
-          acrName: ${{ vars.ACR_NAME }}
-          containerAppName: ${{ vars.BACKEND_CONTAINER_APP_NAME }}
-          resourceGroup: ${{ vars.AZURE_RESOURCE_GROUP }}
-          imageToDeploy: ${{ vars.ACR_LOGIN_SERVER }}/${{ vars.BACKEND_ACR_REPOSITORY }}:${{ github.sha }}
+        run: |
+          az containerapp update \
+            --name "${{ vars.BACKEND_CONTAINER_APP_NAME }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_LOGIN_SERVER }}/${{ vars.BACKEND_ACR_REPOSITORY }}:${{ github.sha }}"

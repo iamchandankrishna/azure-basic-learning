@@ -1,21 +1,14 @@
 FROM python:3.11-alpine3.23
 
-ENV TRIVY_DISABLE_VEX_NOTICE=true
-
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
 RUN apk upgrade --no-cache \
     && pip install --upgrade --no-cache-dir pip uv \
+    && uv sync --frozen --no-dev --inexact \
     && pip uninstall -y setuptools wheel jaraco.context \
-    && rm -rf /usr/local/lib/python3.11/site-packages/setuptools-*.dist-info \
-        /usr/local/lib/python3.11/site-packages/wheel-*.dist-info \
-        /usr/local/lib/python3.11/site-packages/jaraco.context-*.dist-info \
-        /usr/local/lib/python3.11/site-packages/setuptools \
-        /usr/local/lib/python3.11/site-packages/wheel \
-        /usr/local/lib/python3.11/site-packages/jaraco/context \
-    && pip install --force-reinstall --no-cache-dir setuptools==78.1.1 wheel==0.46.2 jaraco.context==6.1.0 \
-    && uv sync --frozen --no-dev
+    && pip install --upgrade --force-reinstall --no-cache-dir setuptools==84.2.1 wheel==0.46.2 jaraco.context==6.1.0 \
+    && uv pip install --python /app/.venv/bin/python --reinstall setuptools==84.2.1 wheel==0.46.2 jaraco.context==6.1.0
 
 COPY app ./app
 COPY alembic ./alembic

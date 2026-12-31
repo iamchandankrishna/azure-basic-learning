@@ -8,7 +8,10 @@ export type RuntimeConfigKey =
 export const getConfigValue = (
   key: RuntimeConfigKey,
 ): string | undefined => {
-  const runtimeValue = window.__RUNTIME_CONFIG__?.[key];
+  const runtimeValue =
+    typeof window === 'undefined'
+      ? undefined
+      : window.__RUNTIME_CONFIG__?.[key];
   if (runtimeValue) {
     return runtimeValue;
   }

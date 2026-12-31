@@ -9,6 +9,7 @@ coverage/
 # Local environment variables (keep sample files)
 .env*
 !.env.example
+!.env.test
 
 # Logs
 logs/
