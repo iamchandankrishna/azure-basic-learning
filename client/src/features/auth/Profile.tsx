@@ -1,10 +1,10 @@
 import { useMsal } from '@azure/msal-react';
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import './Login.css';
+import '../../shared/styles/app.css';
 import { apiScope } from './msalConfig';
-import { authenticate, storeBackendTokens } from './services/authService';
-import { useAuthStore } from './stores/authStore';
+import { authenticate, storeBackendTokens } from './authService';
+import { useAuthStore } from './authStore';
 
 function Profile() {
   const { instance, accounts } = useMsal();

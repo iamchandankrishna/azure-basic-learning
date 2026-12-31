@@ -5,14 +5,14 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getBackendToken } from './services/authService';
-import { getUsers } from './services/usersService';
+import { getBackendToken } from '../auth/authService';
+import { getUsers } from './usersService';
 import Users from './Users';
 
-vi.mock('./services/authService', () => ({
+vi.mock('../auth/authService', () => ({
   getBackendToken: vi.fn(),
 }));
-vi.mock('./services/usersService', () => ({
+vi.mock('./usersService', () => ({
   getUsers: vi.fn(),
 }));
 

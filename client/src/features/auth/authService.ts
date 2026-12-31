@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import { apiClient } from '../../shared/services/apiClient';
 
 export {
   clearBackendToken,
@@ -7,7 +7,7 @@ export {
   storeBackendToken,
   storeBackendRefreshToken,
   storeBackendTokens,
-} from './apiClient';
+} from '../../shared/services/apiClient';
 
 export type AuthEndpoint = 'signin' | 'signup';
 

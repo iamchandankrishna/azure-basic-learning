@@ -1,5 +1,5 @@
 import { type Configuration } from '@azure/msal-browser';
-import { getConfigValue } from './runtimeConfig';
+import { getConfigValue } from '../../shared/config/runtimeConfig';
 
 const clientId = getConfigValue('VITE_MSAL_CLIENT_ID');
 

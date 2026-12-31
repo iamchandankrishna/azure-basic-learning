@@ -1,7 +1,7 @@
 import { type AccountInfo } from '@azure/msal-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { apiScope } from '../msalConfig';
+import { apiScope } from './msalConfig';
 import { type AuthClient, useAuthStore } from './authStore';
 
 const account: AccountInfo = {

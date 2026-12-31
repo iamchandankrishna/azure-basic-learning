@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
-import { msalConfig } from './msalConfig';
+import { msalConfig } from '../features/auth/msalConfig';
 
 const msalInstance = new PublicClientApplication(msalConfig);
 

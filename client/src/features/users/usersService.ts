@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import { apiClient } from '../../shared/services/apiClient';
 
 export interface LocalUser {
   subject: string;

@@ -1,4 +1,4 @@
-import { getConfigValue } from '../runtimeConfig';
+import { getConfigValue } from '../config/runtimeConfig';
 
 const apiBaseUrl = getConfigValue('VITE_API_BASE_URL') || '/api';
 

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import './Login.css';
-import { getBackendToken } from './services/authService';
-import { getUsers, type LocalUser } from './services/usersService';
+import '../../shared/styles/app.css';
+import { getBackendToken } from '../auth/authService';
+import { getUsers, type LocalUser } from './usersService';
 
 function Users() {
   const hasBackendToken = getBackendToken() !== null;

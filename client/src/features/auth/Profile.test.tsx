@@ -10,13 +10,13 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { authenticate, storeBackendTokens } from './services/authService';
+import { authenticate, storeBackendTokens } from './authService';
 import Profile from './Profile';
 
 vi.mock('@azure/msal-react', () => ({
   useMsal: vi.fn(),
 }));
-vi.mock('./services/authService', () => ({
+vi.mock('./authService', () => ({
   authenticate: vi.fn(),
   storeBackendTokens: vi.fn(),
 }));

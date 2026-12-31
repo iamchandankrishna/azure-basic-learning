@@ -3,8 +3,8 @@ import {
   type IPublicClientApplication,
 } from '@azure/msal-browser';
 import { create } from 'zustand';
-import { apiScope } from '../msalConfig';
-import { clearBackendToken } from '../services/authService';
+import { apiScope } from './msalConfig';
+import { clearBackendToken } from './authService';
 
 interface AuthState {
   account: AccountInfo | null;

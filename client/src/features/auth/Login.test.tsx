@@ -7,8 +7,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import App from './App';
-import { useAuthStore } from './stores/authStore';
+import App from '../../app/App';
+import { useAuthStore } from './authStore';
 
 const account: AccountInfo = {
   homeAccountId: 'home-account-id',

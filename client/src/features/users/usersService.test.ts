@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { apiClient } from './apiClient';
+import { apiClient } from '../../shared/services/apiClient';
 import { getUsers } from './usersService';
 
-vi.mock('./apiClient', () => ({
+vi.mock('../../shared/services/apiClient', () => ({
   apiClient: vi.fn(),
 }));
 
