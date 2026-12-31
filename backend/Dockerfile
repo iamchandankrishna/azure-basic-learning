@@ -7,7 +7,8 @@ RUN apk upgrade --no-cache \
     && pip install --upgrade --no-cache-dir pip uv \
     && uv sync --frozen --no-dev --inexact \
     && pip uninstall -y setuptools wheel jaraco.context \
-    && pip install --upgrade --force-reinstall --no-cache-dir setuptools==78.1.1 wheel==0.46.2 jaraco.context==6.1.0
+    && pip install --upgrade --force-reinstall --no-cache-dir setuptools==78.1.1 wheel==0.46.2 jaraco.context==6.1.0 \
+    && uv pip install --python /app/.venv/bin/python --reinstall setuptools==78.1.1 wheel==0.46.2 jaraco.context==6.1.0
 
 COPY app ./app
 COPY alembic ./alembic

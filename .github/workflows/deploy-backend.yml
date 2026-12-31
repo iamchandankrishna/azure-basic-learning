@@ -56,6 +56,8 @@ jobs:
         run: |
           docker run --rm --entrypoint python "backend:${{ github.sha }}" -c \
             "import importlib.metadata as m; expected={'setuptools':'78.1.1','wheel':'0.46.2','jaraco.context':'6.1.0'}; actual={name:m.version(name) for name in expected}; assert actual == expected, f'Unexpected build-tool versions: {actual}'"
+          docker run --rm --entrypoint /app/.venv/bin/python "backend:${{ github.sha }}" -c \
+            "import importlib.metadata as m; expected={'setuptools':'78.1.1','wheel':'0.46.2','jaraco.context':'6.1.0'}; actual={name:m.version(name) for name in expected}; assert actual == expected, f'Unexpected virtualenv build-tool versions: {actual}'"
 
       - name: Scan backend image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
