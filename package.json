@@ -3,12 +3,15 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names backend,client \"uv run --directory backend uvicorn app.main:app --reload\" \"npm --prefix client run dev\"",
+    "start": "npm run dev",
     "prepare": "husky",
     "hooks:lint-fix": "npm --prefix client run lint -- --fix && uv run --directory backend ruff check --fix --select E4,E7,E9,F app alembic tests"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
+    "concurrently": "^9.2.1",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.1"
   },

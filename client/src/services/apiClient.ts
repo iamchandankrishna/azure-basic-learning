@@ -1,7 +1,6 @@
 import { getConfigValue } from '../runtimeConfig';
 
-const apiBaseUrl =
-  getConfigValue('VITE_API_BASE_URL') || 'http://localhost:8000';
+const apiBaseUrl = getConfigValue('VITE_API_BASE_URL') || '/api';
 
 const BACKEND_TOKEN_KEY = 'backend_bearer_token';
 const BACKEND_REFRESH_TOKEN_KEY = 'backend_refresh_token';

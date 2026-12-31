@@ -52,7 +52,7 @@ describe('apiClient', () => {
         bearerToken: 'access-token',
       }),
     ).resolves.toEqual({ ok: true });
-    expect(fetch).toHaveBeenCalledWith('http://localhost:8000/auth/signin', {
+    expect(fetch).toHaveBeenCalledWith('/api/auth/signin', {
       method: 'POST',
       headers: { Authorization: 'Bearer access-token' },
     });
@@ -66,7 +66,7 @@ describe('apiClient', () => {
     } as unknown as Response);
 
     await expect(apiClient('/users')).resolves.toBeNull();
-    expect(fetch).toHaveBeenCalledWith('http://localhost:8000/users', {
+    expect(fetch).toHaveBeenCalledWith('/api/users', {
       method: 'GET',
       headers: { Authorization: 'Bearer stored-token' },
     });
@@ -79,7 +79,7 @@ describe('apiClient', () => {
     } as unknown as Response);
 
     await expect(apiClient('/users')).resolves.toBeNull();
-    expect(fetch).toHaveBeenCalledWith('http://localhost:8000/users', {
+    expect(fetch).toHaveBeenCalledWith('/api/users', {
       method: 'GET',
       headers: undefined,
     });
@@ -121,16 +121,12 @@ describe('apiClient', () => {
       } as unknown as Response);
 
     await expect(apiClient('/users')).resolves.toEqual({ ok: true });
-    expect(fetch).toHaveBeenNthCalledWith(
-      2,
-      'http://localhost:8000/auth/refresh',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: 'refresh-token' }),
-      },
-    );
-    expect(fetch).toHaveBeenNthCalledWith(3, 'http://localhost:8000/users', {
+    expect(fetch).toHaveBeenNthCalledWith(2, '/api/auth/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: 'refresh-token' }),
+    });
+    expect(fetch).toHaveBeenNthCalledWith(3, '/api/users', {
       method: 'GET',
       headers: { Authorization: 'Bearer new-token' },
     });
