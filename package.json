@@ -7,6 +7,8 @@
     "hooks:lint-fix": "npm --prefix client run lint -- --fix && uv run --directory backend ruff check --fix --select E4,E7,E9,F app alembic tests"
   },
   "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.1"
   },
