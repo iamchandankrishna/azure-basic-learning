@@ -1,13 +1,15 @@
+"""PostgreSQL connection and database initialization helpers."""
+
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 from urllib.parse import unquote, urlsplit, urlunsplit
 
 import psycopg
+from psycopg import sql
+from psycopg.rows import dict_row
 from alembic import command
 from alembic.config import Config
-from psycopg.rows import dict_row
-from psycopg import sql
 
 from .config import get_settings
 
@@ -60,6 +62,7 @@ def _ensure_database_exists(database_url: str) -> None:
 
 
 def initialize_database() -> None:
+    """Ensure the database exists and apply pending Alembic migrations."""
     settings = get_settings()
     if not settings.database_url:
         raise RuntimeError(
@@ -97,6 +100,7 @@ def initialize_database() -> None:
 
 @contextmanager
 def database() -> Iterator[psycopg.Connection]:
+    """Yield a committed database connection and roll back on errors."""
     connection = _connect()
     try:
         yield connection
@@ -106,4 +110,3 @@ def database() -> Iterator[psycopg.Connection]:
         raise
     finally:
         connection.close()
-

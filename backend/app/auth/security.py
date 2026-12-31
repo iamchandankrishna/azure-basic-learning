@@ -1,3 +1,5 @@
+"""Microsoft token validation and backend bearer token handling."""
+
 from typing import Annotated, Any
 import logging
 from datetime import datetime, timedelta, timezone
@@ -24,6 +26,7 @@ def _get_jwk_client(jwks_url: str) -> PyJWKClient:
 
 
 def verify_msal_token(token: str) -> dict[str, Any]:
+    """Validate a Microsoft access token and return its claims."""
     settings = get_settings()
 
     try:
@@ -78,6 +81,7 @@ def verify_msal_token(token: str) -> dict[str, Any]:
 
 
 def create_backend_token(user: AuthUser) -> str:
+    """Create a signed backend bearer token for a local account."""
     settings = get_settings()
     if not settings.backend_jwt_secret:
         raise RuntimeError(
@@ -97,6 +101,7 @@ def create_backend_token(user: AuthUser) -> str:
 
 
 def verify_backend_token(token: str) -> dict[str, Any]:
+    """Validate a backend bearer token and return its claims."""
     settings = get_settings()
     if not settings.backend_jwt_secret:
         raise RuntimeError(
@@ -140,6 +145,7 @@ async def get_current_claims(
         HTTPAuthorizationCredentials | None, Depends(bearer_scheme)
     ],
 ) -> dict[str, Any]:
+    """Resolve a Microsoft bearer token from the request."""
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -154,6 +160,7 @@ async def get_current_backend_claims(
         HTTPAuthorizationCredentials | None, Depends(bearer_scheme)
     ],
 ) -> dict[str, Any]:
+    """Resolve a backend bearer token from the request."""
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

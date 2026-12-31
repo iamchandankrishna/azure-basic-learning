@@ -5,10 +5,12 @@ Revises:
 Create Date: 2026-12-30
 
 """
+# pylint: disable=invalid-name,no-member
+
 from typing import Sequence, Union
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision: str = "0001_create_users"
 down_revision: Union[str, None] = None
@@ -17,6 +19,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    """Create the users table."""
     op.create_table(
         "users",
         sa.Column("subject", sa.String(length=255), primary_key=True),
@@ -39,4 +42,5 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Drop the users table."""
     op.drop_table("users")

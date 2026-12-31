@@ -1,7 +1,10 @@
+"""Pydantic models shared by authentication and user routes."""
+
 from pydantic import BaseModel
 
 
 class AuthUser(BaseModel):
+    """A local account associated with a Microsoft subject."""
     subject: str
     tenant_id: str
     email: str | None
@@ -9,8 +12,8 @@ class AuthUser(BaseModel):
 
 
 class AuthResponse(BaseModel):
+    """Authentication response containing a local account and bearer token."""
     status: str
     user: AuthUser
     access_token: str
     token_type: str = "bearer"
-

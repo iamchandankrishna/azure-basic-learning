@@ -1,7 +1,11 @@
+"""Alembic environment for applying database migrations."""
+
+# pylint: disable=no-member
+
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
+from alembic import context
 
 from app.config import get_settings
 
@@ -19,6 +23,7 @@ config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 
 def run_migrations_online() -> None:
+    """Run migrations with a database connection."""
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

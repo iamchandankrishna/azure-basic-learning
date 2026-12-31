@@ -51,6 +51,13 @@ Run:
 uv run uvicorn app.main:app --reload
 ```
 
+Run the backend lint check:
+
+```powershell
+uv sync --dev
+uv run pylint app alembic
+```
+
 On startup, `initialize_database()` ensures the database named in `DATABASE_URL`
 exists, then runs Alembic migrations. The initial migration creates the
 `users` table. Existing databases with a `users` table but no Alembic revision

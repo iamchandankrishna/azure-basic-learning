@@ -15,3 +15,13 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = [
+    "pylint>=4.2.1",
+]
+
+[tool.pylint.main]
+fail-under = 10
+jobs = 0
+py-version = "3.11"

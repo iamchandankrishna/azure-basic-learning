@@ -1,3 +1,5 @@
+"""Application settings loaded from environment variables."""
+
 from functools import lru_cache
 
 from pydantic import field_validator
@@ -11,6 +13,7 @@ PERSONAL_ACCOUNT_ISSUER = (
 
 
 class Settings(BaseSettings):
+    """Environment-backed settings for the FastAPI backend."""
     azure_client_id: str
     azure_api_audience: str | None = None
     azure_tenant_id: str = "consumers"
@@ -27,6 +30,7 @@ class Settings(BaseSettings):
     @field_validator("backend_jwt_secret")
     @classmethod
     def validate_backend_jwt_secret(cls, value: str) -> str:
+        """Reject backend JWT secrets shorter than 32 bytes."""
         if value and len(value.encode("utf-8")) < 32:
             raise ValueError(
                 "BACKEND_JWT_SECRET must be at least 32 bytes long."
@@ -35,10 +39,12 @@ class Settings(BaseSettings):
 
     @property
     def audience(self) -> str:
+        """Return the configured API audience."""
         return self.azure_api_audience or self.azure_client_id
 
     @property
     def jwks_url(self) -> str:
+        """Return the Microsoft JWKS discovery URL."""
         return (
             "https://login.microsoftonline.com/"
             f"{self.azure_tenant_id}/discovery/v2.0/keys"
@@ -46,6 +52,7 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins(self) -> list[str]:
+        """Return configured CORS origins."""
         return [
             origin.strip()
             for origin in self.cors_origins.split(",")
@@ -55,5 +62,5 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    """Return the cached application settings."""
     return Settings()
-
