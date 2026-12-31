@@ -1,6 +1,7 @@
 import { type Configuration } from '@azure/msal-browser';
+import { getConfigValue } from './runtimeConfig';
 
-const clientId = import.meta.env.VITE_MSAL_CLIENT_ID;
+const clientId = getConfigValue('VITE_MSAL_CLIENT_ID');
 
 if (!clientId) {
   throw new Error(
@@ -8,9 +9,9 @@ if (!clientId) {
   );
 }
 
-const tenantId = import.meta.env.VITE_MSAL_TENANT_ID || 'consumers';
+const tenantId = getConfigValue('VITE_MSAL_TENANT_ID') || 'consumers';
 export const apiScope =
-  import.meta.env.VITE_MSAL_API_SCOPE ||
+  getConfigValue('VITE_MSAL_API_SCOPE') ||
   `api://${clientId}/access_as_user`;
 
 export const msalConfig: Configuration = {
@@ -18,7 +19,7 @@ export const msalConfig: Configuration = {
     clientId,
     authority: `https://login.microsoftonline.com/${tenantId}`,
     redirectUri:
-      import.meta.env.VITE_MSAL_REDIRECT_URI || window.location.origin,
+      getConfigValue('VITE_MSAL_REDIRECT_URI') || window.location.origin,
   },
   cache: {
     cacheLocation: 'sessionStorage',
