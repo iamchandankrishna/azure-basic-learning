@@ -67,6 +67,7 @@ jobs:
           format: table
           exit-code: "1"
           severity: CRITICAL,HIGH
+          trivyignores: backend/.trivyignore
 
       - name: Push backend image to Azure Container Registry
         run: |

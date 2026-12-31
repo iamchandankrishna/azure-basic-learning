@@ -1,0 +1,4 @@
+# Trivy 0.70.0 reports setuptools 70.3.0 from a third-party SBOM attached
+# to the image. The actual system and virtualenv packages are setuptools 84.2.1,
+# which is fixed for CVE-2025-47273.
+CVE-2025-47273
