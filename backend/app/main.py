@@ -17,6 +17,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
+
 @app.on_event("startup")
 def startup() -> None:
     """Initialize the PostgreSQL database during application startup."""
@@ -33,6 +34,7 @@ def server_running() -> dict[str, str]:
 def health() -> dict[str, str]:
     """Return the application health status."""
     return {"status": "healthy"}
+
 
 app.include_router(auth_router)
 app.include_router(users_router)

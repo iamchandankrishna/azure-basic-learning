@@ -71,9 +71,7 @@ def initialize_database() -> None:
 
     _ensure_database_exists(settings.database_url)
 
-    alembic_config = Config(
-        str(Path(__file__).resolve().parents[1] / "alembic.ini")
-    )
+    alembic_config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     alembic_config.set_main_option(
         "script_location",
         str(Path(__file__).resolve().parents[1] / "alembic"),

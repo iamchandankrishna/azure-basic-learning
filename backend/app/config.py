@@ -14,6 +14,7 @@ PERSONAL_ACCOUNT_ISSUER = (
 
 class Settings(BaseSettings):
     """Environment-backed settings for the FastAPI backend."""
+
     azure_client_id: str
     azure_api_audience: str | None = None
     azure_tenant_id: str = "consumers"
@@ -32,9 +33,7 @@ class Settings(BaseSettings):
     def validate_backend_jwt_secret(cls, value: str) -> str:
         """Reject backend JWT secrets shorter than 32 bytes."""
         if value and len(value.encode("utf-8")) < 32:
-            raise ValueError(
-                "BACKEND_JWT_SECRET must be at least 32 bytes long."
-            )
+            raise ValueError("BACKEND_JWT_SECRET must be at least 32 bytes long.")
         return value
 
     @property
@@ -54,9 +53,7 @@ class Settings(BaseSettings):
     def allowed_origins(self) -> list[str]:
         """Return configured CORS origins."""
         return [
-            origin.strip()
-            for origin in self.cors_origins.split(",")
-            if origin.strip()
+            origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
         ]
 
 
