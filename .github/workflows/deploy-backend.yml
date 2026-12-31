@@ -1,8 +1,10 @@
 name: Deploy Backend
 
 on:
-  # workflow_dispatch:
+  workflow_dispatch:
   push:
+    branches:
+      - production
     paths:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"

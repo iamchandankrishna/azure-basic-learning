@@ -2,6 +2,8 @@
 data/
 __pycache__/
 *.py[cod]
+.coverage
+.coverage.*
 
 
 # Local environment variables (keep sample files)

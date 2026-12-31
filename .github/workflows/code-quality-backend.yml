@@ -34,7 +34,7 @@ jobs:
 
       - name: Check Ruff formatting
         working-directory: backend
-        run: uv run --locked ruff format --check app alembic
+        run: uv run --locked ruff format --check app alembic tests
 
   pylint:
     name: Pylint

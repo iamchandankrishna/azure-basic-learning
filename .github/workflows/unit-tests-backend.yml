@@ -1,0 +1,37 @@
+name: Backend Unit Tests
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - "backend/**"
+      - ".github/workflows/unit-tests-backend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Backend test coverage
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install backend development dependencies
+        working-directory: backend
+        run: uv sync --locked --dev
+
+      - name: Run Pytest with coverage
+        working-directory: backend
+        run: uv run --locked pytest tests --cov=app --cov-report=term-missing --cov-fail-under=80
