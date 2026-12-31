@@ -1,0 +1,33 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { apiClient } from './apiClient';
+import { authenticate } from './authService';
+
+vi.mock('./apiClient', () => ({
+  apiClient: vi.fn(),
+}));
+
+describe('authService', () => {
+  beforeEach(() => {
+    vi.mocked(apiClient).mockReset();
+  });
+
+  it.each(['signin', 'signup'] as const)(
+    'authenticates with the %s endpoint',
+    async (endpoint) => {
+      vi.mocked(apiClient).mockResolvedValue({
+        status: 'created',
+        access_token: 'backend-token',
+      });
+
+      await expect(authenticate('msal-token', endpoint)).resolves.toEqual({
+        status: 'created',
+        access_token: 'backend-token',
+      });
+      expect(apiClient).toHaveBeenCalledWith(`/auth/${endpoint}`, {
+        method: 'POST',
+        bearerToken: 'msal-token',
+      });
+    },
+  );
+});
