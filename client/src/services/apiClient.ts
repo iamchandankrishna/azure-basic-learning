@@ -1,5 +1,7 @@
+import { getConfigValue } from '../runtimeConfig';
+
 const apiBaseUrl =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+  getConfigValue('VITE_API_BASE_URL') || 'http://localhost:8000';
 
 const BACKEND_TOKEN_KEY = 'backend_bearer_token';
 
