@@ -30,6 +30,78 @@ def test_backend_token_round_trip(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert claims["sub"] == "subject-1"
     assert claims["tid"] == "tenant-1"
+    assert claims["type"] == "access"
+
+
+def test_backend_refresh_token_round_trip(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A refresh token verifies only as a refresh token."""
+    settings = Settings(
+        azure_client_id="client-id",
+        backend_jwt_secret="a" * 32,
+    )
+    monkeypatch.setattr(security, "get_settings", lambda: settings)
+    user = AuthUser(
+        subject="subject-1",
+        tenant_id="tenant-1",
+        email=None,
+        name=None,
+    )
+
+    refresh_token = security.create_backend_refresh_token(user)
+    claims = security.verify_backend_refresh_token(refresh_token)
+
+    assert claims["sub"] == "subject-1"
+    assert claims["type"] == "refresh"
+    with pytest.raises(HTTPException) as error:
+        security.verify_backend_token(refresh_token)
+    assert error.value.status_code == 401
+
+
+def test_backend_token_lifetimes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Access and refresh token lifetimes use configurable values."""
+    settings = Settings(
+        azure_client_id="client-id",
+        backend_jwt_secret="a" * 32,
+        backend_jwt_expiry_minutes=20,
+        backend_refresh_token_expiry_days=2,
+    )
+    monkeypatch.setattr(security, "get_settings", lambda: settings)
+    user = AuthUser(
+        subject="subject-1",
+        tenant_id="tenant-1",
+        email=None,
+        name=None,
+    )
+
+    access_token = security.create_backend_token(user)
+    refresh_token = security.create_backend_refresh_token(user)
+    access_claims = jwt.decode(
+        access_token,
+        settings.backend_jwt_secret,
+        algorithms=["HS256"],
+        options={
+            "verify_signature": False,
+            "verify_exp": False,
+            "verify_aud": False,
+            "verify_iss": False,
+        },
+    )
+    refresh_claims = jwt.decode(
+        refresh_token,
+        settings.backend_jwt_secret,
+        algorithms=["HS256"],
+        options={
+            "verify_signature": False,
+            "verify_exp": False,
+            "verify_aud": False,
+            "verify_iss": False,
+        },
+    )
+
+    assert access_claims["exp"] - access_claims["iat"] == 20 * 60
+    assert refresh_claims["exp"] - refresh_claims["iat"] == 2 * 86400
 
 
 def test_backend_token_rejects_invalid_token(

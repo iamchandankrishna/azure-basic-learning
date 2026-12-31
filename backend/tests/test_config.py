@@ -22,6 +22,8 @@ def test_settings_properties() -> None:
         "https://one.example",
         "https://two.example",
     ]
+    assert settings.backend_jwt_expiry_minutes == 15
+    assert settings.backend_refresh_token_expiry_days == 1
 
 
 def test_settings_reject_short_backend_secret() -> None:

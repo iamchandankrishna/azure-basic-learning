@@ -18,11 +18,13 @@ describe('authService', () => {
       vi.mocked(apiClient).mockResolvedValue({
         status: 'created',
         access_token: 'backend-token',
+        refresh_token: 'refresh-token',
       });
 
       await expect(authenticate('msal-token', endpoint)).resolves.toEqual({
         status: 'created',
         access_token: 'backend-token',
+        refresh_token: 'refresh-token',
       });
       expect(apiClient).toHaveBeenCalledWith(`/auth/${endpoint}`, {
         method: 'POST',

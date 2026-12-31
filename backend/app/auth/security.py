@@ -17,6 +17,8 @@ jwk_clients: dict[str, PyJWKClient] = {}
 logger = logging.getLogger(__name__)
 BACKEND_JWT_ISSUER = "azure-basic-learning-backend"
 BACKEND_JWT_AUDIENCE = "azure-basic-learning-api"
+BACKEND_ACCESS_TOKEN_TYPE = "access"
+BACKEND_REFRESH_TOKEN_TYPE = "refresh"
 
 
 def _get_jwk_client(jwks_url: str) -> PyJWKClient:
@@ -78,8 +80,12 @@ def verify_msal_token(token: str) -> dict[str, Any]:
     return claims
 
 
-def create_backend_token(user: AuthUser) -> str:
-    """Create a signed backend bearer token for a local account."""
+def _create_backend_token(
+    user: AuthUser,
+    token_type: str,
+    expires_at: datetime,
+) -> str:
+    """Create a signed backend JWT for a local account."""
     settings = get_settings()
     if not settings.backend_jwt_secret:
         raise RuntimeError(
@@ -91,15 +97,43 @@ def create_backend_token(user: AuthUser) -> str:
         "sub": user.subject,
         "tid": user.tenant_id,
         "iat": now,
-        "exp": now + timedelta(minutes=settings.backend_jwt_expiry_minutes),
+        "exp": expires_at,
+        "type": token_type,
         "iss": BACKEND_JWT_ISSUER,
         "aud": BACKEND_JWT_AUDIENCE,
     }
     return jwt.encode(payload, settings.backend_jwt_secret, algorithm="HS256")
 
 
-def verify_backend_token(token: str) -> dict[str, Any]:
-    """Validate a backend bearer token and return its claims."""
+def create_backend_token(user: AuthUser) -> str:
+    """Create a 15-minute backend access token by default."""
+    settings = get_settings()
+    now = datetime.now(UTC)
+    return _create_backend_token(
+        user,
+        BACKEND_ACCESS_TOKEN_TYPE,
+        now + timedelta(minutes=settings.backend_jwt_expiry_minutes),
+    )
+
+
+def create_backend_refresh_token(user: AuthUser) -> str:
+    """Create a one-day backend refresh token by default."""
+    settings = get_settings()
+    now = datetime.now(UTC)
+    return _create_backend_token(
+        user,
+        BACKEND_REFRESH_TOKEN_TYPE,
+        now + timedelta(days=settings.backend_refresh_token_expiry_days),
+    )
+
+
+def create_backend_tokens(user: AuthUser) -> tuple[str, str]:
+    """Create an access/refresh token pair for a local account."""
+    return create_backend_token(user), create_backend_refresh_token(user)
+
+
+def _verify_backend_token(token: str, token_type: str) -> dict[str, Any]:
+    """Validate a backend JWT and require its expected type."""
     settings = get_settings()
     if not settings.backend_jwt_secret:
         raise RuntimeError(
@@ -129,6 +163,12 @@ def verify_backend_token(token: str) -> dict[str, Any]:
             headers={"WWW-Authenticate": "Bearer"},
         ) from error
 
+    if claims.get("type") != token_type:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=f"Backend bearer token is not a {token_type} token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     if not claims.get("sub"):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -136,6 +176,16 @@ def verify_backend_token(token: str) -> dict[str, Any]:
             headers={"WWW-Authenticate": "Bearer"},
         )
     return claims
+
+
+def verify_backend_token(token: str) -> dict[str, Any]:
+    """Validate a backend access token and return its claims."""
+    return _verify_backend_token(token, BACKEND_ACCESS_TOKEN_TYPE)
+
+
+def verify_backend_refresh_token(token: str) -> dict[str, Any]:
+    """Validate a backend refresh token and return its claims."""
+    return _verify_backend_token(token, BACKEND_REFRESH_TOKEN_TYPE)
 
 
 async def get_current_claims(

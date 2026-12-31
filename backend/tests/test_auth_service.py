@@ -125,14 +125,21 @@ def test_upsert_user_updates_existing_account(
     assert "UPDATE users SET" in connection.calls[1][0]
 
 
-def test_issue_backend_token_delegates(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Backend token issuance delegates to the security helper."""
+def test_issue_backend_tokens_delegates(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Backend token pair issuance delegates to the security helper."""
     user = AuthUser(
         subject="subject-1",
         tenant_id="tenant-1",
         email=None,
         name=None,
     )
-    monkeypatch.setattr(service, "create_backend_token", lambda _: "token")
+    monkeypatch.setattr(
+        service,
+        "create_backend_tokens",
+        lambda _: ("access-token", "refresh-token"),
+    )
 
-    assert service.issue_backend_token(user) == "token"
+    assert service.issue_backend_tokens(user) == (
+        "access-token",
+        "refresh-token",
+    )

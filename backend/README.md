@@ -118,9 +118,10 @@ uv run alembic stamp head
 2. The frontend requests the API scope and gets an access token.
 3. `POST /auth/signup` verifies the token and creates/upserts the local user.
 4. `POST /auth/signin` verifies the token and requires an existing local user.
-5. A successful signup or signin returns a backend bearer token.
+5. A successful signup or signin returns backend access and refresh tokens.
 6. `GET /auth/me` verifies the backend bearer token and returns the local user.
-7. `GET /users` verifies the backend bearer token and returns every local account stored by
+7. `POST /auth/refresh` exchanges the refresh token for a new token pair.
+8. `GET /users` verifies the backend bearer token and returns every local account stored by
    signup.
 
 Microsoft signup/signin endpoints require:
@@ -134,6 +135,9 @@ Backend-protected endpoints require:
 ```text
 Authorization: Bearer <backend access token>
 ```
+
+The access token expires after `BACKEND_JWT_EXPIRY_MINUTES` (default 15).
+The refresh token expires after `BACKEND_REFRESH_TOKEN_EXPIRY_DAYS` (default 1).
 
 The token must have audience `AZURE_API_AUDIENCE` (or `AZURE_CLIENT_ID`), issuer
 `AZURE_EXPECTED_ISSUER`, tenant `AZURE_ALLOWED_TENANT_ID`, and scope

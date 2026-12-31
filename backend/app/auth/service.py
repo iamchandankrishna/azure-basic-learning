@@ -6,7 +6,7 @@ from fastapi import HTTPException, status
 
 from ..database import database
 from ..models import AuthUser
-from .security import create_backend_token
+from .security import create_backend_tokens
 
 
 def user_from_claims(claims: dict[str, Any]) -> AuthUser:
@@ -90,6 +90,6 @@ def get_local_user(subject: str) -> AuthUser:
     )
 
 
-def issue_backend_token(user: AuthUser) -> str:
-    """Issue a backend bearer token for a local account."""
-    return create_backend_token(user)
+def issue_backend_tokens(user: AuthUser) -> tuple[str, str]:
+    """Issue a backend access/refresh token pair for a local account."""
+    return create_backend_tokens(user)

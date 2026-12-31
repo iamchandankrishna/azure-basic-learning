@@ -10,7 +10,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { authenticate, storeBackendToken } from './services/authService';
+import { authenticate, storeBackendTokens } from './services/authService';
 import Profile from './Profile';
 
 vi.mock('@azure/msal-react', () => ({
@@ -18,7 +18,7 @@ vi.mock('@azure/msal-react', () => ({
 }));
 vi.mock('./services/authService', () => ({
   authenticate: vi.fn(),
-  storeBackendToken: vi.fn(),
+  storeBackendTokens: vi.fn(),
 }));
 
 const account: AccountInfo = {
@@ -58,7 +58,7 @@ describe('Profile authentication', () => {
     sessionStorage.clear();
     vi.mocked(useMsal).mockReset();
     vi.mocked(authenticate).mockReset();
-    vi.mocked(storeBackendToken).mockReset();
+    vi.mocked(storeBackendTokens).mockReset();
     vi.mocked(instance.acquireTokenSilent).mockReset();
     vi.mocked(useMsal).mockReturnValue({
       instance,
@@ -74,11 +74,15 @@ describe('Profile authentication', () => {
     vi.mocked(authenticate).mockResolvedValue({
       status: 'created',
       access_token: 'backend-token',
+      refresh_token: 'refresh-token',
     });
     const { container, root } = await renderProfile();
     await act(async () => Promise.resolve());
     expect(container.textContent).toContain('Account created and signed in.');
-    expect(storeBackendToken).toHaveBeenCalledWith('backend-token');
+    expect(storeBackendTokens).toHaveBeenCalledWith(
+      'backend-token',
+      'refresh-token',
+    );
     await act(async () => root.unmount());
   });
 
@@ -93,6 +97,7 @@ describe('Profile authentication', () => {
       .mockResolvedValueOnce({
         status: 'created',
         access_token: 'backend-token',
+        refresh_token: 'refresh-token',
       });
     const { container, root } = await renderProfile();
     await act(async () => Promise.resolve());
@@ -110,6 +115,7 @@ describe('Profile authentication', () => {
     vi.mocked(authenticate).mockResolvedValue({
       status: 'created',
       access_token: 'backend-token',
+      refresh_token: 'refresh-token',
     });
     const { container, root } = await renderProfile();
     await act(async () => Promise.resolve());
@@ -145,7 +151,7 @@ describe('Profile authentication', () => {
     const { container, root } = await renderProfile();
     await act(async () => Promise.resolve());
     expect(container.textContent).toContain(
-      'Backend did not return a bearer token.',
+      'Backend did not return bearer tokens.',
     );
     await act(async () => root.unmount());
   });

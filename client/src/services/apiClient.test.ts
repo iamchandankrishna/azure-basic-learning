@@ -6,7 +6,10 @@ import {
   apiClient,
   clearBackendToken,
   getBackendToken,
+  getBackendRefreshToken,
   storeBackendToken,
+  storeBackendRefreshToken,
+  storeBackendTokens,
 } from './apiClient';
 
 describe('apiClient', () => {
@@ -23,6 +26,8 @@ describe('apiClient', () => {
     expect(getBackendToken()).toBeNull();
     storeBackendToken('token');
     expect(getBackendToken()).toBe('token');
+    storeBackendRefreshToken('refresh');
+    expect(getBackendRefreshToken()).toBe('refresh');
     clearBackendToken();
     expect(getBackendToken()).toBeNull();
   });
@@ -31,6 +36,7 @@ describe('apiClient', () => {
     vi.stubGlobal('sessionStorage', undefined);
     expect(getBackendToken()).toBeNull();
     expect(() => storeBackendToken('token')).not.toThrow();
+    expect(() => storeBackendRefreshToken('refresh')).not.toThrow();
     expect(() => clearBackendToken()).not.toThrow();
   });
 
@@ -90,6 +96,46 @@ describe('apiClient', () => {
       message: 'Not found',
       status: 404,
     });
+  });
+
+  it('refreshes an expired stored token and retries the request', async () => {
+    storeBackendTokens('expired-token', 'refresh-token');
+    vi.mocked(fetch)
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        json: vi.fn().mockResolvedValue({ detail: 'Expired' }),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: vi.fn().mockResolvedValue({
+          access_token: 'new-token',
+          refresh_token: 'new-refresh',
+        }),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: vi.fn().mockResolvedValue({ ok: true }),
+      } as unknown as Response);
+
+    await expect(apiClient('/users')).resolves.toEqual({ ok: true });
+    expect(fetch).toHaveBeenNthCalledWith(
+      2,
+      'http://localhost:8000/auth/refresh',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: 'refresh-token' }),
+      },
+    );
+    expect(fetch).toHaveBeenNthCalledWith(3, 'http://localhost:8000/users', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer new-token' },
+    });
+    expect(getBackendToken()).toBe('new-token');
+    expect(getBackendRefreshToken()).toBe('new-refresh');
   });
 
   it('uses a fallback error for invalid error bodies', async () => {

@@ -3,7 +3,10 @@ import { apiClient } from './apiClient';
 export {
   clearBackendToken,
   getBackendToken,
+  getBackendRefreshToken,
   storeBackendToken,
+  storeBackendRefreshToken,
+  storeBackendTokens,
 } from './apiClient';
 
 export type AuthEndpoint = 'signin' | 'signup';
@@ -11,6 +14,7 @@ export type AuthEndpoint = 'signin' | 'signup';
 export interface AuthResponse {
   status?: string;
   access_token?: string;
+  refresh_token?: string;
   token_type?: string;
 }
 
