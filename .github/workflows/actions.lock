@@ -3,42 +3,26 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/code-quality.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v5.0.0'
+        - 'sonarsource/sonarqube-scan-action@v9.0.0'
     '.github/workflows/deploy-app.yml':
         - 'actions/checkout@v7.0.1'
+        - 'aquasecurity/trivy-action@v0.36.0'
+        - 'azure/container-apps-deploy-action@v2'
+        - 'azure/login@v2.3.2'
         - 'azure/login@v3.1.1'
         - 'docker/build-push-action@v7.4.0'
-        - 'aquasecurity/trivy-action@v0.36.0'
-        - 'azure/login@v2.3.2'
-        - 'azure/container-apps-deploy-action@v2'
     '.github/workflows/security-scan.yml':
         - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v5.0.0'
         - 'github/codeql-action@v4.39.7'
         - 'gitleaks/gitleaks-action@v3.0.0'
-        - 'actions/setup-node@v5.0.0'
-    '.github/workflows/code-quality.yml':
-        - 'actions/checkout@v5.1.0'
-        - 'actions/setup-node@v5.0.0'
-        - 'actions/checkout@v7.0.1'
-        - 'SonarSource/sonarqube-scan-action@v9.0.0'
     '.github/workflows/unit-tests.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v5.0.0'
 dependencies:
-    'actions/checkout@v5.1.0':
-        ref: 'v5.1.0'
-        commit: 'sha1-fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'
-        owner_id: 44036562
-        repo_id: 197814629
-    'actions/checkout@v7.0.1':
-        ref: 'v7.0.1'
-        commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
-        owner_id: 44036562
-        repo_id: 197814629
-    'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8':
-        ref: 'v6.0.1'
-        commit: 'sha1-8e8c483db84b4bee98b60c0593521ed34d9990e8'
-        owner_id: 44036562
-        repo_id: 197814629
     'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae':
         ref: 'v5.0.5'
         commit: 'sha1-27d5ce7f107fe9357f9df03efb73ab90386fccae'
@@ -49,16 +33,37 @@ dependencies:
         commit: 'sha1-9255dc7a253b0ccc959486e2bca901246202afeb'
         owner_id: 44036562
         repo_id: 215566462
-    'actions/setup-node@v4.4.0':
-        ref: 'v4.4.0'
-        commit: 'sha1-49933ea5288caeca8642d1e84afbd3f7d6820020'
+    'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8':
+        ref: 'v6.0.1'
+        commit: 'sha1-8e8c483db84b4bee98b60c0593521ed34d9990e8'
         owner_id: 44036562
-        repo_id: 189476904
+        repo_id: 197814629
+    'actions/checkout@v7.0.1':
+        ref: 'v7.0.1'
+        commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
+        owner_id: 44036562
+        repo_id: 197814629
     'actions/setup-node@v5.0.0':
         ref: 'v5.0.0'
         commit: 'sha1-a0853c24544627f65ddf259abe73b1d18a591444'
         owner_id: 44036562
         repo_id: 189476904
+    'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514':
+        ref: 'v0.2.6'
+        commit: 'sha1-3fb12ec12f41e471780db15c232d5dd185dcb514'
+        owner_id: 12783832
+        repo_id: 869952525
+        uses:
+            - 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb'
+            - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
+    'aquasecurity/trivy-action@v0.36.0':
+        ref: 'v0.36.0'
+        commit: 'sha1-ed142fd0673e97e23eac54620cfb913e5ce36c25'
+        owner_id: 12783832
+        repo_id: 268833180
+        uses:
+            - 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae'
+            - 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514'
     'azure/container-apps-deploy-action@v2':
         ref: 'v2'
         commit: 'sha1-8dff69dac3367c32ceb2690d8f13adbeab462703'
@@ -74,22 +79,6 @@ dependencies:
         commit: 'sha1-dd104cccd42cbd608de2c6d3d0c5822097a29b4e'
         owner_id: 6844498
         repo_id: 210798615
-    'aquasecurity/trivy-action@v0.36.0':
-        ref: 'v0.36.0'
-        commit: 'sha1-ed142fd0673e97e23eac54620cfb913e5ce36c25'
-        owner_id: 12783832
-        repo_id: 268833180
-        uses:
-            - 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514'
-            - 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae'
-    'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514':
-        ref: 'v0.2.6'
-        commit: 'sha1-3fb12ec12f41e471780db15c232d5dd185dcb514'
-        owner_id: 12783832
-        repo_id: 869952525
-        uses:
-            - 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb'
-            - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
     'docker/build-push-action@v7.4.0':
         ref: 'v7.4.0'
         commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'
@@ -105,7 +94,7 @@ dependencies:
         commit: 'sha1-e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e'
         owner_id: 90395851
         repo_id: 242854909
-    'SonarSource/sonarqube-scan-action@v9.0.0':
+    'sonarsource/sonarqube-scan-action@v9.0.0':
         ref: 'v9.0.0'
         commit: 'sha1-df8fcbf68e4d0aa897a60b23717c13dec6bfe079'
         owner_id: 545988
