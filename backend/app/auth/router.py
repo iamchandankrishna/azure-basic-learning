@@ -1,3 +1,5 @@
+"""FastAPI routes for Microsoft sign-in and backend bearer tokens."""
+
 from typing import Any
 
 from fastapi import APIRouter, Depends
@@ -17,6 +19,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/signup", response_model=AuthResponse)
 def signup(claims: dict[str, Any] = Depends(get_current_claims)) -> AuthResponse:
+    """Create or update the local account and issue a backend token."""
     user = user_from_claims(claims)
     created = upsert_user(user)
     return AuthResponse(
@@ -28,6 +31,7 @@ def signup(claims: dict[str, Any] = Depends(get_current_claims)) -> AuthResponse
 
 @router.post("/signin", response_model=AuthResponse)
 def signin(claims: dict[str, Any] = Depends(get_current_claims)) -> AuthResponse:
+    """Sign in an existing local account and issue a backend token."""
     user = sign_in_user(str(claims["sub"]))
     return AuthResponse(
         status="signed-in",
@@ -40,4 +44,5 @@ def signin(claims: dict[str, Any] = Depends(get_current_claims)) -> AuthResponse
 def current_user(
     claims: dict[str, Any] = Depends(get_current_backend_claims),
 ) -> AuthUser:
+    """Return the local account represented by a backend bearer token."""
     return get_local_user(str(claims["sub"]))

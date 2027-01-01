@@ -1,8 +1,11 @@
+"""Local account query helpers."""
+
 from ..database import database
 from ..models import AuthUser
 
 
 def list_local_users() -> list[AuthUser]:
+    """Return all local accounts ordered by creation time."""
     with database() as connection:
         rows = connection.execute(
             """

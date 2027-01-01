@@ -1,3 +1,5 @@
+"""FastAPI routes for local user accounts."""
+
 from typing import Any
 
 from fastapi import APIRouter, Depends
@@ -11,6 +13,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 @router.get("", response_model=list[AuthUser])
 def list_users(
-    claims: dict[str, Any] = Depends(get_current_backend_claims),
+    _claims: dict[str, Any] = Depends(get_current_backend_claims),
 ) -> list[AuthUser]:
+    """Return every local account."""
     return list_local_users()

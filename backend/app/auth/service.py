@@ -1,3 +1,5 @@
+"""Local account persistence and backend token issuance."""
+
 from typing import Any
 
 from fastapi import HTTPException, status
@@ -8,6 +10,7 @@ from .security import create_backend_token
 
 
 def user_from_claims(claims: dict[str, Any]) -> AuthUser:
+    """Build a local account model from Microsoft token claims."""
     return AuthUser(
         subject=str(claims["sub"]),
         tenant_id=str(claims["tid"]),
@@ -17,6 +20,7 @@ def user_from_claims(claims: dict[str, Any]) -> AuthUser:
 
 
 def upsert_user(user: AuthUser) -> bool:
+    """Create a local account or update an existing account."""
     with database() as connection:
         cursor = connection.execute(
             """
@@ -43,6 +47,7 @@ def upsert_user(user: AuthUser) -> bool:
 
 
 def sign_in_user(subject: str) -> AuthUser:
+    """Return an existing local account for a Microsoft subject."""
     with database() as connection:
         row = connection.execute(
             "SELECT subject, tenant_id, email, name FROM users WHERE subject = %s",
@@ -64,6 +69,7 @@ def sign_in_user(subject: str) -> AuthUser:
 
 
 def get_local_user(subject: str) -> AuthUser:
+    """Return a local account for a backend bearer subject."""
     with database() as connection:
         row = connection.execute(
             "SELECT subject, tenant_id, email, name FROM users WHERE subject = %s",
@@ -85,4 +91,5 @@ def get_local_user(subject: str) -> AuthUser:
 
 
 def issue_backend_token(user: AuthUser) -> str:
+    """Issue a backend bearer token for a local account."""
     return create_backend_token(user)

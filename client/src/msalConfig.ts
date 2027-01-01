@@ -11,8 +11,7 @@ if (!clientId) {
 
 const tenantId = getConfigValue('VITE_MSAL_TENANT_ID') || 'consumers';
 export const apiScope =
-  getConfigValue('VITE_MSAL_API_SCOPE') ||
-  `api://${clientId}/access_as_user`;
+  getConfigValue('VITE_MSAL_API_SCOPE') || `api://${clientId}/access_as_user`;
 
 export const msalConfig: Configuration = {
   auth: {

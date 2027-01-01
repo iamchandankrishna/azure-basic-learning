@@ -1,3 +1,5 @@
+"""FastAPI application setup and health endpoints."""
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -15,20 +17,24 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
+
 @app.on_event("startup")
 def startup() -> None:
+    """Initialize the PostgreSQL database during application startup."""
     initialize_database()
 
 
 @app.get("/")
 def server_running() -> dict[str, str]:
+    """Return the server running status."""
     return {"status": "running", "message": "Server is running"}
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
+    """Return the application health status."""
     return {"status": "healthy"}
+
 
 app.include_router(auth_router)
 app.include_router(users_router)
-
