@@ -3,6 +3,8 @@ name: Deploy App
 on:
   workflow_dispatch:
   push:
+    branches:
+      - production
     paths:
       - "client/**"
       - ".github/workflows/deploy-app.yml"

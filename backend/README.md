@@ -70,6 +70,19 @@ Apply Ruff formatting:
 uv run ruff format app alembic
 ```
 
+Run backend tests:
+
+```powershell
+uv sync --dev
+uv run pytest tests
+```
+
+Run tests with the 80% coverage gate:
+
+```powershell
+uv run pytest tests --cov=app --cov-report=term-missing --cov-fail-under=80
+```
+
 On startup, `initialize_database()` ensures the database named in `DATABASE_URL`
 exists, then runs Alembic migrations. The initial migration creates the
 `users` table. Existing databases with a `users` table but no Alembic revision

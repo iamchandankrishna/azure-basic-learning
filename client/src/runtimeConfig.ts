@@ -5,9 +5,7 @@ export type RuntimeConfigKey =
   | 'VITE_MSAL_API_SCOPE'
   | 'VITE_API_BASE_URL';
 
-export const getConfigValue = (
-  key: RuntimeConfigKey,
-): string | undefined => {
+export const getConfigValue = (key: RuntimeConfigKey): string | undefined => {
   const runtimeValue =
     typeof window === 'undefined'
       ? undefined

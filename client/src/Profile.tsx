@@ -3,10 +3,7 @@ import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import './Login.css';
 import { apiScope } from './msalConfig';
-import {
-  authenticate,
-  storeBackendToken,
-} from './services/authService';
+import { authenticate, storeBackendToken } from './services/authService';
 import { useAuthStore } from './stores/authStore';
 
 function Profile() {
@@ -117,9 +114,7 @@ function Profile() {
         className="auth-button"
         type="button"
         disabled={isBusy}
-        onClick={() =>
-          account ? void logout(instance) : void login(instance)
-        }
+        onClick={() => (account ? void logout(instance) : void login(instance))}
       >
         <span className="microsoft-logo" aria-hidden="true">
           <i />

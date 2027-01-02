@@ -46,13 +46,10 @@ describe('apiClient', () => {
         bearerToken: 'access-token',
       }),
     ).resolves.toEqual({ ok: true });
-    expect(fetch).toHaveBeenCalledWith(
-      'http://localhost:8000/auth/signin',
-      {
-        method: 'POST',
-        headers: { Authorization: 'Bearer access-token' },
-      },
-    );
+    expect(fetch).toHaveBeenCalledWith('http://localhost:8000/auth/signin', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer access-token' },
+    });
   });
 
   it('uses the stored token for a default GET request', async () => {
