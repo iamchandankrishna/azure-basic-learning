@@ -30,9 +30,7 @@ def verify_msal_token(token: str) -> dict[str, Any]:
     settings = get_settings()
 
     try:
-        signing_key = _get_jwk_client(settings.jwks_url).get_signing_key_from_jwt(
-            token
-        )
+        signing_key = _get_jwk_client(settings.jwks_url).get_signing_key_from_jwt(token)
         claims = jwt.decode(
             token,
             signing_key.key,
@@ -141,9 +139,7 @@ def verify_backend_token(token: str) -> dict[str, Any]:
 
 
 async def get_current_claims(
-    credentials: Annotated[
-        HTTPAuthorizationCredentials | None, Depends(bearer_scheme)
-    ],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
 ) -> dict[str, Any]:
     """Resolve a Microsoft bearer token from the request."""
     if credentials is None or credentials.scheme.lower() != "bearer":
@@ -156,9 +152,7 @@ async def get_current_claims(
 
 
 async def get_current_backend_claims(
-    credentials: Annotated[
-        HTTPAuthorizationCredentials | None, Depends(bearer_scheme)
-    ],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
 ) -> dict[str, Any]:
     """Resolve a backend bearer token from the request."""
     if credentials is None or credentials.scheme.lower() != "bearer":
